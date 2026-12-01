@@ -4,10 +4,7 @@ import {
   quoteProvider,
   generateProvider,
 } from "../src/modules/shipping/provider";
-if (
-  process.env.SHIPPING_PROVIDER !== "envioclick" ||
-  process.env.ENVIOCLICK_ENVIRONMENT !== "sandbox"
-)
+if (process.env.ENVIOCLICK_ENVIRONMENT !== "sandbox")
   throw Error("Solo Sandbox");
 const marker = ".local/envioclick-sandbox-smoke.json";
 if (fs.existsSync(marker))

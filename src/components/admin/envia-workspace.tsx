@@ -15,11 +15,11 @@ export function EnviaWorkspace({
     [configured, setConfigured] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
-  const [provider, setProvider] = useState("envia");
-  const isClick = provider === "envioclick";
-  const providerLabel = isClick ? "Envíoclick" : "Envia.com";
+  const [provider, setProvider] = useState("envioclick");
+  const isClick = true;
+  const providerLabel = "Envíoclick";
   const recordLabel =
-    view?.provider === "envioclick" ? "Envíoclick" : "Envia.com";
+    view?.provider === "envioclick" ? "Envíoclick" : "Proveedor anterior";
   const lock = useRef(false);
   const path = "/api/admin/orders/" + encodeURIComponent(order.id) + "/envia";
   async function load() {
@@ -39,14 +39,20 @@ export function EnviaWorkspace({
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
-    setMessage("");
+    setMessage(
+      action === "QUOTE" ? "Consultando tarifas…" : "Procesando solicitud…",
+    );
     try {
       setView(await api<EnviaView>(path, "POST", { action, data }));
       await onUpdated();
-      setMessage("Consulta Sandbox completada.");
+      setMessage(
+        action === "QUOTE"
+          ? "Tarifas disponibles debajo del formulario. Elige un servicio para continuar."
+          : "Solicitud completada.",
+      );
     } catch (e) {
       setMessage(
-        e instanceof Error ? e.message : "No pudimos consultar Envia.",
+        e instanceof Error ? e.message : "No pudimos consultar Envíoclick.",
       );
       await load().catch(() => {});
     } finally {
@@ -63,8 +69,6 @@ export function EnviaWorkspace({
           : undefined,
         reference: isClick ? String(f.get(prefix + "Reference")) : undefined,
         city: String(f.get(prefix + "City")),
-        state: isClick ? "DC" : String(f.get(prefix + "State")),
-        postalCode: isClick ? "000000" : String(f.get(prefix + "Postal")),
       });
     void run("QUOTE", {
       expectedVersion: order.version,
@@ -76,7 +80,6 @@ export function EnviaWorkspace({
         street: f.get("street"),
       },
       destination: location("destination"),
-      carrier: isClick ? "automatic" : f.get("carrier"),
       weight: Number(f.get("weight")),
       length: Number(f.get("length")),
       width: Number(f.get("width")),
@@ -158,7 +161,7 @@ export function EnviaWorkspace({
               )}
               <button
                 className="button secondary"
-                disabled={busy || view.provider === "envioclick"}
+                disabled={true}
                 onClick={() => void run("TRACK")}
               >
                 Consultar seguimiento en {recordLabel}
@@ -180,6 +183,11 @@ export function EnviaWorkspace({
               <summary>Datos para cotizar el envío</summary>
               <form
                 className="checkout-form"
+                onInvalidCapture={() =>
+                  setMessage(
+                    "Completa los campos obligatorios, revisa los códigos DANE de 8 dígitos y marca la confirmación de datos de prueba.",
+                  )
+                }
                 onSubmit={(e) => {
                   e.preventDefault();
                   quote(e.currentTarget);
@@ -232,28 +240,6 @@ export function EnviaWorkspace({
                           maxLength={8}
                         />
                       </label>
-                      {!isClick && (
-                        <>
-                          <label>
-                            Código de departamento Envia (ejemplo: DC)
-                            <input
-                              name={prefix + "State"}
-                              required
-                              pattern="[A-Z0-9]{2,3}"
-                              maxLength={3}
-                            />
-                          </label>
-                          <label>
-                            Código postal requerido por Envia
-                            <input
-                              name={prefix + "Postal"}
-                              required
-                              pattern="[0-9]{5,8}"
-                              maxLength={8}
-                            />
-                          </label>
-                        </>
-                      )}
                       {isClick &&
                         (
                           [
@@ -279,17 +265,6 @@ export function EnviaWorkspace({
                     al destino. El nombre, celular y dirección de entrega se
                     toman del pedido.
                   </p>
-                  {!isClick && (
-                    <label>
-                      Transportadora (código Envia)
-                      <input
-                        name="carrier"
-                        defaultValue="coordinadora"
-                        required
-                        pattern="[a-zA-Z][a-zA-Z0-9_-]{1,60}"
-                      />
-                    </label>
-                  )}
                   {(
                     [
                       ["weight", "Peso total, kg", 0.2, 0.01, 30],
@@ -316,7 +291,12 @@ export function EnviaWorkspace({
                     Confirmo que son datos de prueba y que los códigos
                     corresponden al origen y destino indicados.
                   </label>
-                  <button className="button">Consultar tarifas</button>
+                  <button type="submit" className="button">
+                    {busy ? "Consultando tarifas…" : "Consultar tarifas"}
+                  </button>
+                  <p role="status" aria-live="polite">
+                    {message}
+                  </p>
                 </fieldset>
               </form>
             </details>

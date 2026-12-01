@@ -35,8 +35,7 @@ if (url.hostname !== "127.0.0.1" || url.port !== "55432")
   throw Error("Solo base local");
 url.pathname = "/aurum_test";
 process.env.DATABASE_URL = url.toString();
-const click = process.argv.includes("--envioclick");
-process.env.SHIPPING_PROVIDER = click ? "envioclick" : "envia";
+const click = true;
 process.env.ENVIOCLICK_ENVIRONMENT = "sandbox";
 process.env.ENVIOCLICK_API_KEY = "fixture-envioclick-key-not-real";
 process.env.MAIL_PROVIDER = "local";
@@ -61,20 +60,12 @@ async function check(name: string, fn: () => Promise<void>) {
   count++;
 }
 const originalFetch = globalThis.fetch;
-process.env.ENVIA_ENVIRONMENT = "sandbox";
-process.env.ENVIA_API_TOKEN = "test-fixture-not-a-real-token";
 let calls = 0,
   generateCalls = 0,
   failGenerate = false;
 globalThis.fetch = async (url, options) => {
   calls++;
-  assert.ok(
-    String(url).startsWith(
-      click
-        ? "https://api.envioclickpro.com.co/api/v2/"
-        : "https://api-test.envia.com/",
-    ),
-  );
+  assert.ok(String(url).startsWith("https://api.envioclickpro.com.co/api/v2/"));
   assert.equal(options?.redirect, "error");
   const body = JSON.parse(String(options?.body));
   if (click) {
@@ -135,40 +126,7 @@ globalThis.fetch = async (url, options) => {
       },
     });
   }
-  if (String(url).endsWith("/ship/rate/")) {
-    assert.equal(body.destination.street, "Dirección ficticia 123");
-    return Response.json({
-      meta: "rate",
-      data: [
-        {
-          carrier: "coordinadora",
-          service: "standard",
-          totalPrice: 12000,
-          currency: "COP",
-          deliveryEstimate: "2 días",
-        },
-      ],
-    });
-  }
-  if (String(url).endsWith("/ship/generate/")) {
-    generateCalls++;
-    if (failGenerate) throw Error("timeout");
-    return Response.json({
-      meta: "generate",
-      data: [
-        {
-          carrier: "coordinadora",
-          service: "standard",
-          trackingNumber: "TEST123456",
-          label: "https://files.envia.com/test.pdf",
-          currency: "COP",
-        },
-      ],
-    });
-  }
-  return Response.json({
-    data: [{ trackingNumber: "TEST123456", status: "In transit" }],
-  });
+  throw Error("Solicitud no esperada");
 };
 try {
   const user = await register({
@@ -283,7 +241,7 @@ try {
     acceptedSandbox: true,
   };
   await check(
-    "Envia exige administrador y pago aprobado antes de consultar",
+    "Envíoclick exige administrador y pago aprobado antes de consultar",
     async () => {
       await assert.rejects(() => quoteEnvia(client, first.id, input));
       await assert.rejects(() => quoteEnvia(token, first.id, input), {
@@ -297,13 +255,11 @@ try {
   });
   await db.order.update({ where: { id: first.id }, data: { status: "PAID" } });
   await check("producción bloqueada y códigos Colombia validados", async () => {
-    process.env[click ? "ENVIOCLICK_ENVIRONMENT" : "ENVIA_ENVIRONMENT"] =
-      "production";
+    process.env["ENVIOCLICK_ENVIRONMENT"] = "production";
     await assert.rejects(() => quoteEnvia(token, first.id, input), {
-      code: click ? "ENVIOCLICK_CLOSED" : "ENVIA_CLOSED",
+      code: "ENVIOCLICK_CLOSED",
     });
-    process.env[click ? "ENVIOCLICK_ENVIRONMENT" : "ENVIA_ENVIRONMENT"] =
-      "sandbox";
+    process.env["ENVIOCLICK_ENVIRONMENT"] = "sandbox";
     await assert.rejects(() =>
       quoteEnvia(token, first.id, {
         ...input,
@@ -321,17 +277,6 @@ try {
         (q.rates as Array<{ totalPrice: number }>)[0].totalPrice,
         12000,
       );
-      process.env.SHIPPING_PROVIDER = "envia";
-      await assert.rejects(
-        () =>
-          generateEnvia(token, first.id, {
-            quoteKey: q.quoteKey,
-            rateIndex: 0,
-            acceptedSandbox: true,
-          }),
-        { code: "QUOTE_CHANGED" },
-      );
-      process.env.SHIPPING_PROVIDER = "envioclick";
     }
     await assert.rejects(
       () =>
@@ -391,10 +336,7 @@ try {
       await assert.rejects(() => trackEnvia(token, first.id), {
         code: "SANDBOX_TRACKING",
       });
-    else {
-      const tracking = await trackEnvia(token, first.id);
-      assert.equal(tracking.providerStatus, "In transit");
-    }
+
     const own = (await listOrders(session.id)).find((o) => o.id === first.id)!;
     assert.equal(own.enviaShipment?.provider, click ? "envioclick" : "envia");
     assert.ok(!("payload" in own.enviaShipment!));
@@ -436,14 +378,6 @@ try {
         { code: "ENVIA_EXISTS" },
       );
       assert.equal(generateCalls, 2);
-      if (click) {
-        process.env.SHIPPING_PROVIDER = "envia";
-        await assert.rejects(
-          () => quoteEnvia(token, second.id, { ...input, expectedVersion: 1 }),
-          { code: "ENVIA_EXISTS" },
-        );
-        process.env.SHIPPING_PROVIDER = "envioclick";
-      }
     },
   );
   console.log(

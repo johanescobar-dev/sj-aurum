@@ -1,9 +1,8 @@
-# Envíoclick Colombia: pruebas temporales
+# Envíoclick Colombia: guías de prueba
 
-La integración conserva Envia.com. El proveedor activo se elige en el archivo local .env:
+Envíoclick es el único proveedor activo. Configura el archivo local .env:
 
 ```dotenv
-SHIPPING_PROVIDER=envioclick
 ENVIOCLICK_ENVIRONMENT=sandbox
 ENVIOCLICK_API_KEY=
 ```
@@ -27,14 +26,13 @@ Cada pedido conserva su proveedor. Una guía creada o de resultado incierto impi
 
 El nombre interno de la tabla y la ruta /envia se conservan por compatibilidad. El campo provider identifica el proveedor real; las filas anteriores se migran como envia.
 
-## Volver a Envia.com
+## Historial anterior
 
-Cambia SHIPPING_PROVIDER=envia y conserva ENVIA_ENVIRONMENT=sandbox y su token válido en ENVIA_API_TOKEN. Reinicia el servidor. Las guías anteriores conservan Envíoclick como proveedor; las cotizaciones pendientes deben volver a solicitarse. Esto no activa producción.
+Los registros de Envia.com se conservan para auditoría, pero ya no se pueden realizar solicitudes a su API. Las cotizaciones antiguas deben volver a solicitarse en Envíoclick. Una guía ya creada o de resultado incierto sigue bloqueando duplicados.
 
 ## Verificaciones
 
 - npm run test:envioclick: integración con proveedor simulado y base aurum_test.
-- npm run test:envia: regresión de Envia.com.
 - npm test: validación de tarifas, enlaces y bloqueo del endpoint productivo.
 - npx tsx scripts/envioclick-smoke.ts: cotización y una guía contra la API Sandbox. Guarda un registro en .local/envioclick-sandbox-smoke.json y bloquea repetirla automáticamente.
 

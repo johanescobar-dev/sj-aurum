@@ -114,7 +114,7 @@ Consultar [`.env.example`](.env.example). No publicar valores reales ni credenci
 | `DEMO_CHECKOUT_ENABLED`, `COMMERCE_ENABLED` | Control de checkout de prueba y estado comercial |
 | `AUTH_SECRET` | Configuración de autenticación |
 | `WOMPI_*` | Configuración de pagos Sandbox |
-| `SHIPPING_PROVIDER`, `ENVIA_*`, `ENVIOCLICK_*` | Proveedores logísticos |
+| `ENVIOCLICK_*` | Proveedores logísticos |
 | `MAIL_PROVIDER`, `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_ALLOWED_RECIPIENTS`, `MAIL_APP_URL`, `LOCAL_MAIL_DIRECTORY` | Correo y bandeja local |
 
 El checkout de prueba requiere `APP_ENV=development` y `DEMO_CHECKOUT_ENABLED=true`; el lanzador local los configura. Mantener `COMMERCE_ENABLED=false`. No usar credenciales de producción. La plantilla incluye otras variables: consultar las guías de cada módulo antes de configurarlas.
@@ -146,7 +146,7 @@ npm audit
 | Pedidos | `npm run test:admin-orders`, `npm run test:admin-orders-http` |
 | Catálogo y medios | `npm run test:catalog-media`, `npm run test:catalog-media-http` |
 | Pagos | `npm run test:payments`, `npm run test:payments-http` |
-| Envíos | `npm run test:shipping`, `npm run test:shipping-http`, `npm run test:envia`, `npm run test:envioclick` |
+| Envíos | `npm run test:shipping`, `npm run test:shipping-http`, `npm run test:envioclick` |
 | Correo | `npm run test:mail`, `npm run test:mail-auth` |
 
 Las pruebas de integración requieren PostgreSQL local; las HTTP requieren además el servidor correspondiente activo. Usar exclusivamente la base de pruebas `aurum_test` para integración, nunca producción. Las pruebas de pagos HTTP requieren configuración Sandbox. Los resultados históricos están registrados en [Estado](docs/ESTADO.md); no representan una certificación de producción.

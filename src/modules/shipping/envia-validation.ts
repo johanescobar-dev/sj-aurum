@@ -9,8 +9,6 @@ const text = z.string().trim().min(1).max(100);
 export const locationSchema = z.object({
   ...details,
   city: z.string().regex(/^\d{8}$/),
-  state: z.string().regex(/^[A-Z0-9]{2,3}$/),
-  postalCode: z.string().regex(/^\d{5,8}$/),
 });
 export const originSchema = locationSchema.extend({
   name: text,
@@ -21,8 +19,7 @@ export const enviaQuoteSchema = z.object({
   expectedVersion: z.number().int().nonnegative(),
   origin: originSchema,
   destination: locationSchema,
-  carrier: z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{1,60}$/),
-  weight: z.number().min(0.01).max(30),
+  weight: z.number().min(1).max(30),
   length: z.number().min(1).max(100),
   width: z.number().min(1).max(100),
   height: z.number().min(1).max(100),

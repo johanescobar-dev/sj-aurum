@@ -16,7 +16,6 @@ import { adminTransaction } from "../admin/service";
 import { CommerceError, transaction } from "../commerce/service";
 import { recipientSchema } from "../commerce/validation";
 import { enviaQuoteSchema, enviaRateSchema } from "./envia-validation";
-import { enviaRequest } from "./envia";
 export const enviaSelection = {
   provider: true,
   state: true,
@@ -159,39 +158,7 @@ export async function quoteEnvia(
         );
       return { version: order.version, payload: parsed.data };
     }
-    return {
-      version: order.version,
-      payload: {
-        origin: { ...data.origin, country: "CO" },
-        destination: {
-          ...data.destination,
-          country: "CO",
-          name: r.name,
-          phone: r.phone,
-          street: r.address,
-          email: r.email,
-          reference: r.additional,
-        },
-        packages: [
-          {
-            type: "box",
-            content: "Accesorios de bisutería de prueba",
-            amount: 1,
-            declaredValue: order.subtotal - order.discount,
-            lengthUnit: "CM",
-            weightUnit: "KG",
-            weight: data.weight,
-            dimensions: {
-              length: data.length,
-              width: data.width,
-              height: data.height,
-            },
-          },
-        ],
-        settings: { currency: "COP" },
-        shipment: { type: 1, carrier: data.carrier },
-      },
-    };
+    throw new CommerceError("PROVIDER_CONFIG", "Solo se permite Envíoclick.");
   });
   const rates = await quoteProvider(provider, prepared.payload);
   return adminTransaction(token, async (tx, actorId) => {
@@ -407,43 +374,8 @@ export async function trackEnvia(token: string | undefined, id: string) {
       "SANDBOX_TRACKING",
       "La guía ficticia de Envíoclick no tiene recogida ni seguimiento real.",
     );
-  const result = await enviaRequest("/ship/generaltrack/", {
-    trackingNumbers: [row.trackingNumber],
-  });
-  const rows = z
-    .object({
-      data: z
-        .array(
-          z.object({
-            trackingNumber: z.string(),
-            status: z.string().min(1).max(100),
-          }),
-        )
-        .max(100),
-    })
-    .parse(result).data;
-  const item = rows.find((r) => r.trackingNumber === row.trackingNumber);
-  if (!item)
-    throw new CommerceError(
-      "ENVIA_NO_TRACKING",
-      "Envia todavía no devuelve seguimiento para esta guía.",
-    );
-  return adminTransaction(token, async (tx, actorId) => {
-    const updated = await tx.enviaShipment.update({
-      where: { orderId: id },
-      data: { providerStatus: item.status, checkedAt: new Date() },
-      select: enviaSelection,
-    });
-    await tx.adminAudit.create({
-      data: {
-        actorId,
-        entityId: id,
-        action: "ENVIA_TRACK",
-        before: { providerStatus: row.providerStatus },
-        after: { providerStatus: item.status },
-        reason: "Consulta de seguimiento Envia Sandbox",
-      },
-    });
-    return updated;
-  });
+  throw new CommerceError(
+    "PROVIDER_RETIRED",
+    "Esta guía pertenece al historial de un proveedor que ya no está activo.",
+  );
 }
