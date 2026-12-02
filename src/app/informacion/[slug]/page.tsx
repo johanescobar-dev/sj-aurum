@@ -6,7 +6,7 @@ const pages: Record<string, { title: string; paragraphs: string[] }> = {
     title: "Envíos",
     paragraphs: [
       "Borrador de ejemplo. La cobertura, tarifas, transportadoras, tiempos estimados y procedimiento de novedades deben ser definidos por SJ AURUM antes de habilitar compras.",
-      "La versión actual no calcula un envío real ni solicita recolecciones. No se ofrece envío gratuito o asegurado sin condiciones comerciales verificadas.",
+      "Durante las pruebas se consultan tarifas mediante Envíoclick y se generan guías Sandbox ficticias. No se solicitan recogidas ni se realizan despachos reales. Los importes cotizados no constituyen todavía una política comercial de tarifas.",
     ],
   },
   garantias: {
@@ -20,7 +20,24 @@ const pages: Record<string, { title: string; paragraphs: string[] }> = {
     title: "Privacidad",
     paragraphs: [
       "Borrador de ejemplo, pendiente de revisión. Deben definirse el responsable del tratamiento, datos de contacto, finalidades, derechos, conservación y canales de solicitudes antes de recopilar datos de clientes.",
-      "Esta versión guarda únicamente identificadores de productos, favoritos y cantidades en el almacenamiento local del navegador para conservar tu selección. No tiene registro de clientes, formularios de entrega ni analítica comercial.",
+      "La aplicación permite registrar nombre y correo, una contraseña protegida mediante hash, direcciones y datos de contacto, pedidos, referencias y estados de pago, seguimiento de envíos, certificados y movimientos de fidelización. También conserva sesiones, notas administrativas, auditoría y registros de correo. Utiliza datos ficticios durante las pruebas.",
+      "Los favoritos y la selección del carrito pueden conservarse en el navegador. Las sesiones permiten mantener el acceso a la cuenta y asociar pedidos. La configuración de prueba utiliza Wompi para pagos Sandbox, Envíoclick para cotizaciones y guías de ejemplo y Resend para correo cuando está habilitado. Los datos necesarios para esas operaciones pueden transmitirse a esos proveedores.",
+      "Los datos se utilizan para operar las funciones solicitadas, gestionar seguridad, pedidos y atención y conservar el historial de operaciones. Falta confirmar el responsable del tratamiento, los canales para ejercer derechos, la conservación, los encargados y sus condiciones antes de publicar una política definitiva.",
+    ],
+  },
+  negocio: {
+    title: "Datos del negocio y atención",
+    paragraphs: [
+      "SJ AURUM es la marca utilizada en este proyecto de joyería y accesorios de oro laminado en Colombia. La identidad legal del vendedor, identificación tributaria cuando corresponda, domicilio y canales definitivos de atención están pendientes de confirmación.",
+      "Los datos que se muestren a continuación provienen de la configuración comercial. No se publicarán datos personales de desarrollo ni credenciales como datos del negocio.",
+    ],
+  },
+  cambios: {
+    title: "Cambios, devoluciones y retracto",
+    paragraphs: [
+      "Borrador pendiente de definición. SJ AURUM todavía no ha confirmado una política de cambios voluntarios por talla, referencia o preferencia, sus plazos, estado del producto, costes ni dirección de recepción.",
+      "Los cambios voluntarios, las reclamaciones por garantía y el derecho legal de retracto son procedimientos distintos. No se presentan exclusiones ni restricciones de derechos como condiciones aprobadas.",
+      "Antes de habilitar ventas se definirán los canales de solicitud, instrucciones de devolución, responsables de los costes y procedimiento de reembolso aplicable a cada caso. No envíes productos a una dirección sin confirmar.",
     ],
   },
   terminos: {
@@ -53,6 +70,10 @@ export default async function Page({
     slug === "garantias"
       ? await getDb().benefitSettings.findUnique({ where: { id: "store" } })
       : null;
+  const business =
+    slug === "negocio"
+      ? await getDb().commercialSettings.findUnique({ where: { id: "store" } })
+      : null;
   const content = rules
     ? {
         title: "Garantías y cuidados · Ejemplo",
@@ -71,6 +92,14 @@ export default async function Page({
       <p className="notice">
         Pendiente de aprobación comercial. No es una política vigente.
       </p>
+      {business && (
+        <section>
+          <h2>Contacto configurado</h2>
+          <p>Nombre comercial: {business.storeName}</p>
+          <p>Correo: {business.contactEmail || "Pendiente de confirmar"}</p>
+          <p>Teléfono: {business.contactPhone || "Pendiente de confirmar"}</p>
+        </section>
+      )}
       {content.paragraphs.map((p) => (
         <p key={p}>{p}</p>
       ))}

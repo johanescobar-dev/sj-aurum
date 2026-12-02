@@ -29,7 +29,9 @@ export function Footer() {
         </div>
         <div>
           <h3>Información</h3>
+          <Link href="/informacion/negocio">Datos del negocio y atención</Link>
           <Link href="/informacion/envios">Envíos</Link>
+          <Link href="/informacion/cambios">Cambios y devoluciones</Link>
           <Link href="/informacion/garantias">Garantías y cuidados</Link>
           <Link href="/informacion/privacidad">Privacidad</Link>
           <Link href="/informacion/terminos">Términos de compra</Link>

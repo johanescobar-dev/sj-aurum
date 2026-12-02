@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { api } from "@/lib/api-client";
 type Mode = "login" | "register" | "request-reset" | "request-verification";
@@ -177,6 +178,11 @@ export function AccessForm() {
           Solicitar verificación
         </button>
       </div>
+      <p>
+        <Link href="/informacion/privacidad">
+          Información sobre datos personales durante las pruebas
+        </Link>
+      </p>
       <p className="muted">
         La verificación y recuperación usarán el canal de correo configurado
         para esta prueba. El resultado de la solicitud indica dónde recibir el
