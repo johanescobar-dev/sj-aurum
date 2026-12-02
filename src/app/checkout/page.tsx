@@ -28,6 +28,7 @@ type Quote = {
   items: CartLine[];
   subtotal: number;
   discount: number;
+  promotionLabel?: string;
   shipping: number;
   total: number;
   shippingLabel: string;
@@ -226,7 +227,11 @@ export default function Page() {
               <strong>{formatCOP(quote.subtotal)}</strong>
             </div>
             <div>
-              <span>Descuento</span>
+              <span>
+                {quote.promotionLabel
+                  ? "Promoción: " + quote.promotionLabel
+                  : "Descuento"}
+              </span>
               <strong>−{formatCOP(quote.discount)}</strong>
             </div>
             <div>

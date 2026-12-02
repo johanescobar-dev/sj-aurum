@@ -45,7 +45,9 @@
     "test:mail-auth": "node --conditions=react-server --import tsx scripts/mail-auth-integration.ts",
     "mail:status": "tsx scripts/mail-status.ts",
     "mail:watch": "tsx scripts/mail-worker.ts --watch",
-    "test:envioclick": "tsx scripts/envia-integration.ts --envioclick"
+    "test:envioclick": "tsx scripts/envia-integration.ts --envioclick",
+    "test:commercial": "tsx scripts/commercial-integration.ts",
+    "test:commercial-http": "tsx scripts/commercial-http.ts"
   },
   "dependencies": {
     "@fontsource/playfair-display": "5.3.0",

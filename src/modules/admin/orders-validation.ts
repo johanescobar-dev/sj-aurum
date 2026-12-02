@@ -63,6 +63,7 @@ export type OrderDetail = OrderSummary &
     } | null;
     subtotal: number;
     discount: number;
+    promotionLabel: string;
     shipping: number;
     couponCode: string | null;
     recipient: {

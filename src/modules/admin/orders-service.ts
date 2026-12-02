@@ -87,6 +87,7 @@ export async function adminOrderDetail(token: string | undefined, id: string) {
         ...shippingSelection,
         subtotal: true,
         discount: true,
+        promotionLabel: true,
         shipping: true,
         couponCode: true,
         recipient: true,

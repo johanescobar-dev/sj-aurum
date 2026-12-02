@@ -83,6 +83,8 @@ model CartItem {
 }
 
 model Coupon {
+  version Int @default(0)
+  startsAt DateTime @default(now())
   code       String   @id
   percent    Int
   minimum    Int      @default(0)
@@ -110,6 +112,7 @@ model ShippingRate {
 }
 
 model Order {
+  promotionLabel String @default("")
   enviaShipment EnviaShipment?
   shippingCarrier String @default("Por definir")
   shippingEstimate String @default("Por definir")
@@ -231,6 +234,8 @@ enum AccountTokenKind {
 }
 
 model Customer {
+  adminVersion Int @default(0)
+  adminNote String @default("")
   audits        AdminAudit[]
   id            String         @id @default(cuid())
   email         String         @unique
@@ -367,4 +372,24 @@ model MailOutbox {
  createdAt DateTime @default(now())
  sentAt DateTime?
  @@index([status,nextAttemptAt])
+}
+
+model Promotion {
+ id String @id @default(uuid())
+ name String
+ percent Int
+ minimum Int @default(0)
+ active Boolean @default(false)
+ startsAt DateTime
+ expiresAt DateTime
+ version Int @default(0)
+}
+model CommercialSettings {
+ id String @id @default("store")
+ version Int @default(0)
+ storeName String @default("SJ AURUM")
+ contactEmail String @default("")
+ contactPhone String @default("")
+ announcement String @default("")
+ minimumOrder Int @default(0)
 }

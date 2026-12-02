@@ -224,6 +224,9 @@ export function OrdersWorkspace() {
               <h3>Importes del pedido</h3>
               <p>Productos: {formatCOP(view.order.subtotal)}</p>
               <p>Descuento: −{formatCOP(view.order.discount)}</p>
+              {view.order.promotionLabel && (
+                <p>Promoción aplicada: {view.order.promotionLabel}</p>
+              )}
               <p>Envío: {formatCOP(view.order.shipping)}</p>
               <p>
                 <strong>Total: {formatCOP(view.order.total)}</strong>

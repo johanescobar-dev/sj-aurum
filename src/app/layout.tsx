@@ -8,6 +8,7 @@ import { ShopProvider } from "@/components/shop-provider";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { catalog } from "@/modules/commerce/service";
+import { getDb } from "@/lib/db";
 import { connection } from "next/server";
 
 export const metadata: Metadata = {
@@ -24,6 +25,9 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   await connection();
   const products = await catalog();
+  const settings = await getDb().commercialSettings.findUnique({
+    where: { id: "store" },
+  });
   return (
     <html lang="es-CO">
       <body>
@@ -32,8 +36,24 @@ export default async function RootLayout({
         </a>
         <ShopProvider initialProducts={products}>
           <Header />
+          {settings?.announcement && (
+            <aside
+              className="container notice"
+              aria-label="Anuncio de la tienda"
+            >
+              {settings.announcement}
+            </aside>
+          )}
           {children}
           <Footer />
+          {settings && (settings.contactEmail || settings.contactPhone) && (
+            <section className="container" aria-label="Contacto comercial">
+              <p>
+                {settings.storeName} · {settings.contactEmail} ·{" "}
+                {settings.contactPhone}
+              </p>
+            </section>
+          )}
         </ShopProvider>
       </body>
     </html>

@@ -10,4 +10,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Idioma de los commits
 
-Los mensajes de commit deben escribirse en español, por indicación del usuario.
+Los mensajes de commit deben escribirse en inglés, por indicación del usuario.

@@ -186,3 +186,7 @@ Antes de publicar: completar catálogo y políticas comerciales, validar pagos y
 [Johan Escobar](https://github.com/johanescobar-dev) — proyecto de desarrollo de software para SJ AURUM.
 
 No se incluye una licencia de distribución en esta versión del repositorio.
+
+### Administración comercial
+
+En /admin/comercial se gestionan clientes, cupones, promociones automáticas y ajustes comerciales de prueba. Consulta [la guía de administración comercial](docs/ADMINISTRACION-COMERCIAL.md). Validación: npm run test:commercial y npm run test:commercial-http.

@@ -208,6 +208,7 @@ async function calculateQuote(tx: Tx, sessionId: string, input: CheckoutInput) {
     input.coupon &&
     (!coupon?.active ||
       !coupon.demo ||
+      coupon.startsAt > new Date() ||
       coupon.expiresAt <= new Date() ||
       coupon.used >= coupon.usageLimit ||
       subtotal < coupon.minimum)
@@ -216,7 +217,30 @@ async function calculateQuote(tx: Tx, sessionId: string, input: CheckoutInput) {
       "INVALID_COUPON",
       "El cupón no es válido, está agotado o no cumple el mínimo.",
     );
-  const discount = coupon ? Math.floor((subtotal * coupon.percent) / 100) : 0;
+  const settings = await tx.commercialSettings.findUnique({
+    where: { id: "store" },
+  });
+  if (subtotal < (settings?.minimumOrder ?? 0))
+    throw new CommerceError(
+      "MINIMUM_ORDER",
+      "La compra mínima en productos es de $" +
+        settings!.minimumOrder.toLocaleString("es-CO") +
+        ".",
+    );
+  const promotion = coupon
+    ? null
+    : await tx.promotion.findFirst({
+        where: {
+          active: true,
+          startsAt: { lte: new Date() },
+          expiresAt: { gt: new Date() },
+          minimum: { lte: subtotal },
+        },
+        orderBy: [{ percent: "desc" }, { id: "asc" }],
+      });
+  const discount = Math.floor(
+    (subtotal * (coupon?.percent ?? promotion?.percent ?? 0)) / 100,
+  );
   const total = subtotal - discount + rate.amount;
   if (!Number.isSafeInteger(total) || total > 100000000)
     throw new CommerceError(
@@ -237,6 +261,11 @@ async function calculateQuote(tx: Tx, sessionId: string, input: CheckoutInput) {
     maxDays: rate.maxDays,
     address,
     coupon: coupon?.code ?? null,
+    couponVersion: coupon?.version,
+    promotion: promotion
+      ? { id: promotion.id, version: promotion.version }
+      : null,
+    minimumOrder: settings?.minimumOrder ?? 0,
     discount,
     total,
   });
@@ -254,6 +283,7 @@ async function calculateQuote(tx: Tx, sessionId: string, input: CheckoutInput) {
     shippingLabel: `${rate.city}, ${rate.department}`,
     coupon: coupon?.code ?? null,
     quoteHash,
+    promotionLabel: promotion?.name ?? "",
     demo: true,
   };
 }
@@ -333,6 +363,7 @@ export async function createOrder(sessionId: string, input: unknown) {
         requestHash,
         subtotal: quote.subtotal,
         discount: quote.discount,
+        promotionLabel: quote.promotionLabel,
         shipping: quote.shipping,
         total: quote.total,
         couponCode: quote.coupon,
@@ -476,6 +507,7 @@ export async function listOrders(sessionId: string) {
       status: true,
       subtotal: true,
       discount: true,
+      promotionLabel: true,
       shipping: true,
       total: true,
       currency: true,
