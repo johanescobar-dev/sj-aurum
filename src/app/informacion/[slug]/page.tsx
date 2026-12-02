@@ -5,8 +5,8 @@ const pages: Record<string, { title: string; paragraphs: string[] }> = {
   envios: {
     title: "Envíos",
     paragraphs: [
-      "Borrador de ejemplo. La cobertura, tarifas, transportadoras, tiempos estimados y procedimiento de novedades deben ser definidos por SJ AURUM antes de habilitar compras.",
-      "Durante las pruebas se consultan tarifas mediante Envíoclick y se generan guías Sandbox ficticias. No se solicitan recogidas ni se realizan despachos reales. Los importes cotizados no constituyen todavía una política comercial de tarifas.",
+      "SJ Aurum realiza envíos a todo Colombia. El costo del envío corresponde a la tarifa de la transportadora y el plazo de entrega depende de los tiempos informados por ella para el destino. No se establece una tarifa fija ni un plazo único de entrega.",
+      "Durante las pruebas se consultan tarifas mediante Envíoclick y se generan guías Sandbox ficticias. No se solicitan recogidas ni se realizan despachos reales. Las tarifas y los plazos de un envío real deberán confirmarse antes de completar la compra. El tiempo de preparación del pedido y el procedimiento para novedades están pendientes de definición.",
     ],
   },
   garantias: {
@@ -28,8 +28,8 @@ const pages: Record<string, { title: string; paragraphs: string[] }> = {
   negocio: {
     title: "Datos del negocio y atención",
     paragraphs: [
-      "SJ AURUM es la marca utilizada en este proyecto de joyería y accesorios de oro laminado en Colombia. La identidad legal del vendedor, identificación tributaria cuando corresponda, domicilio y canales definitivos de atención están pendientes de confirmación.",
-      "Los datos que se muestren a continuación provienen de la configuración comercial. No se publicarán datos personales de desarrollo ni credenciales como datos del negocio.",
+      "SJ Aurum es una marca de joyería y accesorios de oro laminado ubicada en Bogotá, Colombia. La identidad legal del vendedor, identificación tributaria cuando corresponda y dirección de atención o devoluciones están pendientes de confirmación.",
+      "Puedes contactar a SJ Aurum por el correo o teléfono indicados a continuación. Antes de enviar una devolución, solicita y confirma la dirección de recepción.",
     ],
   },
   cambios: {
@@ -76,10 +76,11 @@ export default async function Page({
       : null;
   const content = rules
     ? {
-        title: "Garantías y cuidados · Ejemplo",
+        title: "Garantías y cuidados",
         paragraphs: [
           rules.warrantyTitle,
           rules.warrantyTerms,
+          "El procedimiento de reclamación y la fecha desde la que se cuenta la cobertura están pendientes de definición. Contacta a SJ Aurum para solicitar información.",
           "Los certificados de prueba se consultan desde los pedidos entregados. No acreditan materiales ni una cobertura comercial real.",
         ],
       }
@@ -90,7 +91,9 @@ export default async function Page({
       <p className="eyebrow">Información SJ AURUM</p>
       <h1>{content.title}</h1>
       <p className="notice">
-        Pendiente de aprobación comercial. No es una política vigente.
+        {["negocio", "envios", "garantias"].includes(slug)
+          ? "Información comercial confirmada por SJ Aurum. La tienda continúa en modo de pruebas; las condiciones pendientes se indican en esta página."
+          : "Borrador pendiente de aprobación comercial. No es una política vigente."}
       </p>
       {business && (
         <section>
