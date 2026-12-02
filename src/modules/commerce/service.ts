@@ -1,3 +1,4 @@
+import { rulesSchema } from "../benefits/validation";
 import { queueOrderMail } from "../mail/outbox";
 import { shippingSelection } from "../shipping/selection";
 import { normalizeDestination } from "../shipping/validation";
@@ -247,7 +248,11 @@ async function calculateQuote(tx: Tx, sessionId: string, input: CheckoutInput) {
       "AMOUNT_LIMIT",
       "El importe supera el límite de esta prueba.",
     );
+  const benefits = rulesSchema.parse(
+    await tx.benefitSettings.findUniqueOrThrow({ where: { id: "store" } }),
+  );
   const quoteHash = hash({
+    benefitVersion: benefits.version,
     items: items.map((i) => ({
       variantId: i.variantId,
       quantity: i.quantity,
@@ -284,6 +289,7 @@ async function calculateQuote(tx: Tx, sessionId: string, input: CheckoutInput) {
     coupon: coupon?.code ?? null,
     quoteHash,
     promotionLabel: promotion?.name ?? "",
+    benefits,
     demo: true,
   };
 }
@@ -364,6 +370,7 @@ export async function createOrder(sessionId: string, input: unknown) {
         subtotal: quote.subtotal,
         discount: quote.discount,
         promotionLabel: quote.promotionLabel,
+        benefitsSnapshot: quote.benefits,
         shipping: quote.shipping,
         total: quote.total,
         couponCode: quote.coupon,
@@ -504,6 +511,9 @@ export async function listOrders(sessionId: string) {
     select: {
       id: true,
       number: true,
+      certificate: {
+        select: { id: true, number: true, state: true, expiresAt: true },
+      },
       status: true,
       subtotal: true,
       discount: true,

@@ -29,6 +29,13 @@ type Quote = {
   subtotal: number;
   discount: number;
   promotionLabel?: string;
+  benefits?: {
+    warrantyTitle: string;
+    warrantyTerms: string;
+    warrantyDays: number | null;
+    loyaltyEnabled: boolean;
+    pesosPerPoint: number;
+  };
   shipping: number;
   total: number;
   shippingLabel: string;
@@ -222,6 +229,29 @@ export default function Page() {
           </section>
           <aside className="order-summary">
             <h2>Resumen de prueba</h2>
+            {quote.benefits && (
+              <details>
+                <summary>Garantía y puntos del pedido de ejemplo</summary>
+                <p>{quote.benefits.warrantyTitle}</p>
+                <p style={{ whiteSpace: "pre-wrap" }}>
+                  {quote.benefits.warrantyTerms}
+                </p>
+                <p>
+                  Duración desde la entrega:{" "}
+                  {quote.benefits.warrantyDays
+                    ? quote.benefits.warrantyDays + " días de prueba"
+                    : "sin definir"}
+                  .
+                </p>
+                <p>
+                  {quote.benefits.loyaltyEnabled
+                    ? "Para compras de tu cuenta: 1 punto por cada " +
+                      quote.benefits.pesosPerPoint.toLocaleString("es-CO") +
+                      " COP en productos después de descuentos, al registrar pago y entrega."
+                    : "Este pedido no acumula puntos."}
+                </p>
+              </details>
+            )}
             <div>
               <span>Subtotal</span>
               <strong>{formatCOP(quote.subtotal)}</strong>

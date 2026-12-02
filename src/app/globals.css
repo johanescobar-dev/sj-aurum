@@ -1246,3 +1246,5 @@ details p {
   opacity: 0.55;
   cursor: default;
 }
+
+@media print { body:has(.certificate) header, body:has(.certificate) footer, body:has(.certificate) aside, body:has(.certificate) .skip-link, body:has(.certificate) .no-print, body:has(.certificate) main ~ section { display: none !important; } .certificate { max-width: none; padding: 20px; color: #000; } .certificate .notice { border: 2px solid #000; } }

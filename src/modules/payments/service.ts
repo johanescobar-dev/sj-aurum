@@ -1,3 +1,4 @@
+import { syncOrderBenefits } from "../benefits/lifecycle";
 import { queueOrderMail } from "../mail/outbox";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -157,6 +158,7 @@ export async function applyTransaction(
         "payment:" + payment.id + ":" + data.status,
         "Actualización del pago de prueba",
       );
+    await syncOrderBenefits(tx, order.id);
     return { orderId: order.id, status: data.status };
   });
 }
@@ -290,6 +292,7 @@ export async function refundPayment(
         where: { id: orderId },
         data: { status: "REFUNDED", version: { increment: 1 } },
       });
+    await syncOrderBenefits(tx, orderId);
     await queueOrderMail(
       tx,
       orderId,

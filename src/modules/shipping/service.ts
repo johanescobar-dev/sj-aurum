@@ -1,3 +1,4 @@
+import { syncOrderBenefits } from "../benefits/lifecycle";
 import { queueOrderMail } from "../mail/outbox";
 import { randomUUID } from "node:crypto";
 import { adminTransaction } from "../admin/service";
@@ -155,6 +156,7 @@ export async function updateShipment(
         reason: data.note,
       },
     });
+    await syncOrderBenefits(tx, id);
     await queueOrderMail(
       tx,
       id,

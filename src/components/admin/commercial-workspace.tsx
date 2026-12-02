@@ -36,6 +36,8 @@ type Order = {
   createdAt: string;
 };
 type Result = {
+  balance?: number;
+  certificates?: { id: string; number: string; state: string }[];
   rows?: Row[];
   total?: number;
   settings?: Row;
@@ -365,6 +367,19 @@ export function CommercialWorkspace() {
                 ))}
               </ul>
               <Link href="/admin/pedidos">Gestionar pedidos</Link>
+              <p>
+                Saldo de AURUM PRIVILEGE: {detail.balance ?? 0} puntos de
+                prueba.
+              </p>
+              <h4>Certificados (últimos 20)</h4>
+              <ul>
+                {detail.certificates?.map((c) => (
+                  <li key={c.id}>
+                    <Link href={"/certificados/" + c.id}>{c.number}</Link> ·{" "}
+                    {c.state === "REVOKED" ? "Anulado" : "Emitido en pruebas"}
+                  </li>
+                ))}
+              </ul>
               <p>
                 Suspender una cuenta cierra sus sesiones e invalida los enlaces
                 de verificación y recuperación. Sus pedidos se conservan.

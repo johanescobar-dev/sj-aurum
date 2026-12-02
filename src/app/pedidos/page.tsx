@@ -12,6 +12,7 @@ import { ShipmentTimeline } from "@/components/shipment-timeline";
 type Order = import("@/modules/shipping/validation").ShippingView & {
   id: string;
   number: string;
+  certificate: { id: string; number: string; state: string } | null;
   status: keyof typeof orderStates;
   payment: {
     status: string;
@@ -173,6 +174,15 @@ export default function Page() {
             <p className="eyebrow">{states[o.status]}</p>
             <h2>Tu selección · {formatCOP(o.total)}</h2>
             <p className="order-number">{o.number}</p>
+            {o.certificate && (
+              <p>
+                <Link
+                  href={"/certificados/" + encodeURIComponent(o.certificate.id)}
+                >
+                  Consultar certificado de garantía de prueba
+                </Link>
+              </p>
+            )}
             {o.payment && (
               <p>
                 Wompi Sandbox:{" "}

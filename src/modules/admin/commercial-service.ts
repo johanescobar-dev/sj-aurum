@@ -63,7 +63,20 @@ export async function listCommercial(
         const orderCount = await tx.order.count({
           where: { sessionId: cartSessionId, demo: true },
         });
-        return { customer, orders, orderCount };
+        const balance =
+          (
+            await tx.loyaltyEntry.aggregate({
+              where: { customerId: id },
+              _sum: { points: true },
+            })
+          )._sum.points ?? 0;
+        const certificates = await tx.warrantyCertificate.findMany({
+          where: { order: { sessionId: cartSessionId } },
+          select: { id: true, number: true, state: true },
+          orderBy: { issuedAt: "desc" },
+          take: 20,
+        });
+        return { customer, orders, orderCount, balance, certificates };
       }
       const where = {
         OR: [

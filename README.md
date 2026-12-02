@@ -190,3 +190,7 @@ No se incluye una licencia de distribución en esta versión del repositorio.
 ### Administración comercial
 
 En /admin/comercial se gestionan clientes, cupones, promociones automáticas y ajustes comerciales de prueba. Consulta [la guía de administración comercial](docs/ADMINISTRACION-COMERCIAL.md). Validación: npm run test:commercial y npm run test:commercial-http.
+
+### Garantías y fidelización
+
+Certificados privados de ejemplo para pedidos nuevos pagados y entregados; AURUM PRIVILEGE con reglas configurables, saldo, historial y canjes. Administración en /admin/beneficios y clientes en /privilege. [Guía del módulo](docs/GARANTIAS-FIDELIZACION.md).

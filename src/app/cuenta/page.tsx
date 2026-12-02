@@ -170,6 +170,11 @@ export default function Page() {
               </button>
             </section>
           </div>
+          <p>
+            <Link href="/privilege">
+              AURUM PRIVILEGE · Puntos y recompensas de prueba
+            </Link>
+          </p>
           <Addresses />
         </>
       )}

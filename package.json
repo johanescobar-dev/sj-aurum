@@ -47,7 +47,9 @@
     "mail:watch": "tsx scripts/mail-worker.ts --watch",
     "test:envioclick": "tsx scripts/envia-integration.ts --envioclick",
     "test:commercial": "tsx scripts/commercial-integration.ts",
-    "test:commercial-http": "tsx scripts/commercial-http.ts"
+    "test:commercial-http": "tsx scripts/commercial-http.ts",
+    "test:benefits": "tsx scripts/benefits-integration.ts",
+    "test:benefits-http": "tsx scripts/benefits-http.ts"
   },
   "dependencies": {
     "@fontsource/playfair-display": "5.3.0",

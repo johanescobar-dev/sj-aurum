@@ -112,6 +112,9 @@ model ShippingRate {
 }
 
 model Order {
+  loyaltyEntries LoyaltyEntry[]
+  benefitsSnapshot Json?
+  certificate WarrantyCertificate?
   promotionLabel String @default("")
   enviaShipment EnviaShipment?
   shippingCarrier String @default("Por definir")
@@ -234,6 +237,8 @@ enum AccountTokenKind {
 }
 
 model Customer {
+  loyaltyEntries LoyaltyEntry[]
+  redemptions LoyaltyRedemption[]
   adminVersion Int @default(0)
   adminNote String @default("")
   audits        AdminAudit[]
@@ -392,4 +397,65 @@ model CommercialSettings {
  contactPhone String @default("")
  announcement String @default("")
  minimumOrder Int @default(0)
+}
+
+model BenefitSettings {
+ id String @id @default("store")
+ version Int @default(0)
+ warrantyTitle String @default("Garantía de ejemplo pendiente de aprobación")
+ warrantyTerms String @default("Documento de prueba. Cobertura, duración y procedimiento de reclamación pendientes de definición por SJ AURUM. No acredita materiales ni constituye una garantía comercial vigente.")
+ warrantyDays Int?
+ loyaltyEnabled Boolean @default(true)
+ pesosPerPoint Int @default(10000)
+}
+model WarrantyCertificate {
+ id String @id @default(uuid())
+ number String @unique
+ orderId String @unique
+ order Order @relation(fields:[orderId],references:[id],onDelete:Restrict)
+ title String
+ terms String
+ products Json
+ purchasedAt DateTime
+ issuedAt DateTime @default(now())
+ expiresAt DateTime?
+ state String @default("ISSUED")
+}
+model LoyaltyEntry {
+ customer Customer @relation(fields:[customerId],references:[id],onDelete:Restrict)
+ order Order? @relation(fields:[orderId],references:[id],onDelete:Restrict)
+ id String @id @default(uuid())
+ eventKey String @unique
+ customerId String
+ orderId String?
+ points Int
+ description String
+ createdAt DateTime @default(now())
+ @@index([customerId,createdAt])
+}
+model LoyaltyReward {
+ redemptions LoyaltyRedemption[]
+ id String @id @default(uuid())
+ name String
+ description String
+ points Int
+ stock Int
+ active Boolean @default(false)
+ version Int @default(0)
+}
+model LoyaltyRedemption {
+ customer Customer @relation(fields:[customerId],references:[id],onDelete:Restrict)
+ reward LoyaltyReward @relation(fields:[rewardId],references:[id],onDelete:Restrict)
+ id String @id @default(uuid())
+ requestKey String
+ customerId String
+ rewardId String
+ rewardName String
+ points Int
+ state String @default("REQUESTED")
+ version Int @default(0)
+ note String @default("")
+ createdAt DateTime @default(now())
+ @@unique([customerId,requestKey])
+ @@index([customerId,createdAt])
 }

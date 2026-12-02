@@ -1,3 +1,5 @@
+import { getDb } from "@/lib/db";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 const pages: Record<string, { title: string; paragraphs: string[] }> = {
   envios: {
@@ -46,7 +48,21 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const content = pages[slug];
+  await connection();
+  const rules =
+    slug === "garantias"
+      ? await getDb().benefitSettings.findUnique({ where: { id: "store" } })
+      : null;
+  const content = rules
+    ? {
+        title: "Garantías y cuidados · Ejemplo",
+        paragraphs: [
+          rules.warrantyTitle,
+          rules.warrantyTerms,
+          "Los certificados de prueba se consultan desde los pedidos entregados. No acreditan materiales ni una cobertura comercial real.",
+        ],
+      }
+    : pages[slug];
   if (!content) notFound();
   return (
     <main id="contenido" className="container prose page">
