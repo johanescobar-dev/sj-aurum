@@ -10,6 +10,7 @@ export function Footer() {
             alt="SJ AURUM"
             width={1774}
             height={887}
+            sizes="240px"
             className="footer-logo"
           />
           <p>El brillo que te distingue.</p>

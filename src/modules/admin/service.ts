@@ -1,3 +1,4 @@
+import { adminSessionIsFresh } from "../auth/session-policy";
 import { randomUUID } from "node:crypto";
 import { getDb } from "../../lib/db";
 import { CommerceError, transaction } from "../commerce/service";
@@ -38,6 +39,12 @@ export async function adminTransaction<T>(
         "FORBIDDEN",
         "Necesitas una cuenta administradora verificada.",
         403,
+      );
+    if (!adminSessionIsFresh(session.createdAt))
+      throw new CommerceError(
+        "AUTH_REQUIRED",
+        "Tu sesión administrativa venció. Vuelve a iniciar sesión.",
+        401,
       );
     return run(tx, session.customerId);
   });

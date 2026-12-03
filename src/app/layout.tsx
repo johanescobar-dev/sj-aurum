@@ -24,10 +24,10 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   await connection();
-  const products = await catalog();
-  const settings = await getDb().commercialSettings.findUnique({
-    where: { id: "store" },
-  });
+  const [products, settings] = await Promise.all([
+    catalog(),
+    getDb().commercialSettings.findUnique({ where: { id: "store" } }),
+  ]);
   return (
     <html lang="es-CO">
       <body>

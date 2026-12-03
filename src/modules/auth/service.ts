@@ -1,3 +1,4 @@
+import { ADMIN_SESSION_MS, adminSessionIsFresh } from "./session-policy";
 import { getDb } from "../../lib/db";
 import { CommerceError, transaction } from "../commerce/service";
 import {
@@ -75,7 +76,11 @@ export async function authenticate(token: string | undefined) {
     where: { tokenHash: tokenHash(token) },
     include: { customer: true },
   });
-  return session && session.expiresAt > new Date() && session.customer.active
+  return session &&
+    session.expiresAt > new Date() &&
+    session.customer.active &&
+    (session.customer.role !== "ADMIN" ||
+      adminSessionIsFresh(session.createdAt))
     ? session
     : null;
 }
@@ -196,11 +201,17 @@ export async function login(input: unknown, guestToken?: string) {
         401,
       );
     const adjusted = await mergeGuest(tx, guestToken, user.cartSessionId);
+    if (fresh.role === "ADMIN") {
+      await tx.authSession.deleteMany({ where: { customerId: fresh.id } });
+    }
     await tx.authSession.create({
       data: {
         customerId: user.id,
         tokenHash: tokenHash(token),
-        expiresAt: new Date(Date.now() + 7 * 86400000),
+        expiresAt: new Date(
+          Date.now() +
+            (fresh.role === "ADMIN" ? ADMIN_SESSION_MS : 7 * 86400000),
+        ),
       },
     });
     return { token, adjusted };

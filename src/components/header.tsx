@@ -22,6 +22,7 @@ export function Header() {
               width={1774}
               height={887}
               alt="SJ AURUM · El brillo que te distingue"
+              sizes="(max-width: 600px) 160px, 240px"
               priority
             />
           </Link>

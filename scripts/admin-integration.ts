@@ -435,6 +435,32 @@ try {
     },
   );
   await check(
+    "sesión administrativa corta, única y protegida frente a sesiones antiguas",
+    async () => {
+      const previous = token;
+      token = (await login({ email, password })).token;
+      assert.equal(await authenticate(previous), null);
+      const session = await authenticate(token);
+      assert.ok(session);
+      assert.ok(
+        session.expiresAt.getTime() - session.createdAt.getTime() <= 3600000,
+      );
+      await db.authSession.update({
+        where: { id: session.id },
+        data: {
+          createdAt: new Date(Date.now() - 3600001),
+          expiresAt: new Date(Date.now() + 86400000),
+        },
+      });
+      assert.equal(await authenticate(token), null);
+      await assert.rejects(() => listProducts(token, {}), {
+        code: "AUTH_REQUIRED",
+      });
+      token = (await login({ email, password })).token;
+      assert.ok((await listProducts(token, {})).products);
+    },
+  );
+  await check(
     "revocar rol invalida sesiones y el panel cierra fuera de desarrollo",
     async () => {
       await changeDevelopmentRole(email, "revoke");

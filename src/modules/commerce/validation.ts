@@ -1,4 +1,6 @@
 import { z } from "zod";
+// Browser validation must not probe eval under the strict Content Security Policy.
+if (typeof window !== "undefined") z.config({ jitless: true });
 export const checkoutSchema = z.object({
   addressId: z.string().min(1).max(100).optional(),
   shippingRateId: z.string().min(1).max(100),

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { rulesSchema } from "../benefits/validation";
 import { queueOrderMail } from "../mail/outbox";
 import { shippingSelection } from "../shipping/selection";
@@ -63,7 +64,7 @@ async function lockSession(tx: Tx, id: string) {
     );
 }
 
-export async function catalog() {
+async function loadCatalog() {
   const records = await getDb().product.findMany({
     where: { active: true, demo: true },
     include: {
@@ -95,6 +96,9 @@ export async function catalog() {
       })),
     }));
 }
+
+// Deduplicate layout/page reads within a single server render; never cache stock across requests.
+export const catalog = cache(loadCatalog);
 
 export async function getCart(sessionId: string, tx: Tx = getDb()) {
   const items = await tx.cartItem.findMany({

@@ -40,7 +40,8 @@ export default async function Page() {
       <p className="notice">
         Entorno de desarrollo. Los cambios afectan al catálogo de ejemplo. Cada
         modificación conserva autor, motivo y valores anteriores. No hay ventas
-        reales habilitadas.
+        reales habilitadas. La sesión administrativa dura una hora. Al iniciar
+        sesión de nuevo se cierra el acceso administrativo anterior.
       </p>
       <AdminWorkspace />
     </main>

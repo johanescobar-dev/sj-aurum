@@ -10,3 +10,6 @@ coverage/
 work/
 .local/
 src/generated/
+
+playwright-report/
+test-results/
