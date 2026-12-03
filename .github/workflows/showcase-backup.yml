@@ -22,7 +22,7 @@ jobs:
         run: |
           test -n "$PGDATABASE"
           mkdir -p work/backup
-          docker run --rm -e PGDATABASE postgres:18 pg_dump --schema=public --format=custom --no-owner --no-acl > work/backup/database.dump
+          docker run --rm -e PGDATABASE postgres:18 sh -c 'pg_dump --dbname="$PGDATABASE" --schema=public --format=custom --no-owner --no-acl' > work/backup/database.dump
           test -s work/backup/database.dump
       - name: Encrypt and verify authenticated decryption
         env:
