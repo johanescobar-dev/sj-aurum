@@ -67,7 +67,7 @@ export async function register(input: unknown) {
 }
 export async function authenticate(token: string | undefined) {
   if (
-    process.env.APP_ENV !== "development" ||
+    !["development", "showcase"].includes(process.env.APP_ENV ?? "") ||
     !token ||
     !/^[a-f0-9]{64}$/.test(token)
   )
@@ -79,6 +79,9 @@ export async function authenticate(token: string | undefined) {
   return session &&
     session.expiresAt > new Date() &&
     session.customer.active &&
+    (process.env.APP_ENV !== "showcase" ||
+      (session.customer.role === "ADMIN" && !!session.customer.verifiedAt &&
+       session.customer.email === process.env.SHOWCASE_ADMIN_EMAIL?.trim().toLowerCase())) &&
     (session.customer.role !== "ADMIN" ||
       adminSessionIsFresh(session.createdAt))
     ? session

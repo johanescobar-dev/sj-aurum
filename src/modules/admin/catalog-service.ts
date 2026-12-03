@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 import { adminTransaction } from "./service";
 import { requireAdmin } from "../auth/service";
 import { CommerceError } from "../commerce/service";
 import { collectionSchema, collectionEditSchema } from "./catalog-validation";
+import { workerContext } from "../../lib/worker-context";
+import { optimizeWorkerImage } from "./worker-image";
 const assetSelect = {
   id: true,
   label: true,
@@ -32,6 +33,14 @@ export async function uploadImage(
     );
   let result;
   try {
+    const scope = workerContext.getStore();
+    if (scope) {
+      if (!scope.images) throw new Error("Image binding unavailable");
+      result = await optimizeWorkerImage(scope.images, bytes);
+    } else {
+    // Load the native image processor only after authorization and validation.
+    // Listing media and collections must not depend on a native addon at import time.
+    const { default: sharp } = await import("sharp");
     const source = sharp(bytes, {
       limitInputPixels: 20000000,
       failOn: "warning",
@@ -52,6 +61,7 @@ export async function uploadImage(
       })
       .webp({ quality: 85 })
       .toBuffer({ resolveWithObject: true });
+    }
   } catch {
     throw new CommerceError(
       "INVALID_IMAGE",

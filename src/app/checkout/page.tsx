@@ -43,15 +43,9 @@ type Quote = {
   shippingEstimate: string;
   quoteHash: string;
 };
-const example = {
-  name: "Cliente de ejemplo",
-  email: "cliente@example.invalid",
-  phone: "3000000000",
-  address: "Dirección ficticia de prueba 123",
-  additional: "No enviar. Pedido de ejemplo.",
-};
+import { showcaseRecipient as example } from "@/modules/commerce/showcase";
 export default function Page() {
-  const { ready, cart, refresh } = useShop(),
+  const { ready, cart, refresh, showcase } = useShop(),
     router = useRouter();
   const [rates, setRates] = useState<Rate[]>([]),
     [addresses, setAddresses] = useState<Address[]>([]),
@@ -72,13 +66,13 @@ export default function Page() {
       .catch((e) => setError(e.message));
   }, []);
   useEffect(() => {
-    if (ready)
+    if (ready && !showcase)
       void api<{ addresses: Address[] }>("/api/account/addresses")
         .then((r) => setAddresses(r.addresses))
         .catch((e) => {
           if (!(e instanceof ApiError) || e.status !== 401) setError(e.message);
         });
-  }, [ready]);
+  }, [ready, showcase]);
   function chooseAddress(id: string) {
     setAddressId(id);
     const a = addresses.find((a) => a.id === id);
@@ -177,8 +171,10 @@ export default function Page() {
       <h1>Revisa tu pedido</h1>
       <p className="notice">
         Prueba con los datos ficticios precargados. No ingreses información
-        personal real. No hay cobros reales ni envíos. Después de crear la
-        reserva podrás probar Wompi desde tus pedidos.
+        personal real. No hay cobros reales ni envíos.
+        {showcase
+          ? "Al confirmar verás el pago simulado y el seguimiento en tus pedidos."
+          : "Después de crear la reserva podrás probar Wompi desde tus pedidos."}
       </p>
       {error && (
         <p className="notice" role="alert">
@@ -279,7 +275,7 @@ export default function Page() {
                 onChange={(e) => setAccepted(e.target.checked)}
                 disabled={busy}
               />
-              Entiendo que es una reserva de prueba, sin cobro ni envío.
+              Entiendo que es una compra simulada, sin cobro ni envío.
             </label>
             {uncertain && (
               <p role="status">
@@ -296,7 +292,9 @@ export default function Page() {
                 ? "Guardando…"
                 : uncertain
                   ? "Reintentar confirmación"
-                  : "Crear reserva de prueba"}
+                  : showcase
+                    ? "Confirmar compra simulada"
+                    : "Crear reserva de prueba"}
             </button>
             <Link href="/pedidos">Consultar mis pedidos</Link>
           </aside>
@@ -305,21 +303,25 @@ export default function Page() {
         <form className="checkout-form" onSubmit={review}>
           <fieldset disabled={busy}>
             <legend>1. Datos ficticios del destinatario</legend>
-            <label>
-              Dirección guardada
-              <select
-                value={addressId}
-                onChange={(e) => chooseAddress(e.target.value)}
-              >
-                <option value="">Ingresar dirección manualmente</option>
-                {addresses.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.label} · {a.city}, {a.department}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Link href="/cuenta">Administrar mis direcciones</Link>
+            {!showcase && (
+              <label>
+                Dirección guardada
+                <select
+                  value={addressId}
+                  onChange={(e) => chooseAddress(e.target.value)}
+                >
+                  <option value="">Ingresar dirección manualmente</option>
+                  {addresses.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label} · {a.city}, {a.department}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {!showcase && (
+              <Link href="/cuenta">Administrar mis direcciones</Link>
+            )}
             {addressId && !rate && (
               <p role="alert">
                 Esta dirección está fuera de la cobertura disponible. Elige otra
@@ -353,6 +355,7 @@ export default function Page() {
                 {f.label}
                 <input
                   required
+                  readOnly={showcase}
                   disabled={!!addressId && f.key !== "email"}
                   type={f.type}
                   maxLength={f.max}

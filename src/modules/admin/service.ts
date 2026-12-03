@@ -1,4 +1,5 @@
 import { adminSessionIsFresh } from "../auth/session-policy";
+import { clearPublicSnapshots } from "../../lib/public-cache";
 import { randomUUID } from "node:crypto";
 import { getDb } from "../../lib/db";
 import { CommerceError, transaction } from "../commerce/service";
@@ -18,14 +19,14 @@ export async function adminTransaction<T>(
   token: string | undefined,
   run: (tx: Tx, actorId: string) => Promise<T>,
 ) {
-  requireDevelopmentAccounts();
+  if (process.env.APP_ENV !== "showcase") requireDevelopmentAccounts();
   if (!token || !/^[a-f0-9]{64}$/.test(token))
     throw new CommerceError(
       "AUTH_REQUIRED",
       "Inicia sesión para administrar.",
       401,
     );
-  return transaction(async (tx) => {
+  const result = await transaction(async (tx) => {
     const session = await tx.authSession.findUnique({
       where: { tokenHash: tokenHash(token) },
     });
@@ -40,6 +41,11 @@ export async function adminTransaction<T>(
         "Necesitas una cuenta administradora verificada.",
         403,
       );
+    if (process.env.APP_ENV === "showcase") {
+      const owner = await tx.customer.findUnique({ where: { id: session.customerId } });
+      if (owner?.email !== process.env.SHOWCASE_ADMIN_EMAIL?.trim().toLowerCase())
+        throw new CommerceError("FORBIDDEN", "Acceso administrativo restringido.", 403);
+    }
     if (!adminSessionIsFresh(session.createdAt))
       throw new CommerceError(
         "AUTH_REQUIRED",
@@ -48,6 +54,8 @@ export async function adminTransaction<T>(
       );
     return run(tx, session.customerId);
   });
+  clearPublicSnapshots();
+  return result;
 }
 const audit = (
   tx: Tx,

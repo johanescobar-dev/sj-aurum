@@ -13,3 +13,8 @@ src/generated/
 
 playwright-report/
 test-results/
+/dist/
+.vinext/
+.cloudflare/
+.dev.vars
+.dev.vars.*

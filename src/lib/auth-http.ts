@@ -1,8 +1,12 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { accessSessionToken } from "@/modules/auth/access-session";
 import { authenticate, requireCustomer } from "@/modules/auth/service";
 export const authCookie = "aurum_account";
 export async function authToken() {
+  if (process.env.APP_ENV === "showcase") {
+    return accessSessionToken((await headers()).get("cf-access-jwt-assertion"));
+  }
   return (await cookies()).get(authCookie)?.value;
 }
 export async function currentAuth() {

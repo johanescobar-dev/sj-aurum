@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useShop } from "@/components/shop-provider";
 import { api, ApiError } from "@/lib/api-client";
 import { AccessForm } from "@/components/account/access-form";
 import { Addresses } from "@/components/account/addresses";
@@ -12,6 +13,35 @@ type Customer = {
   role: string;
 };
 export default function Page() {
+  const { showcase } = useShop();
+  return showcase ? (
+    <main id="contenido" className="container page">
+      <p className="eyebrow">Tu experiencia AURUM</p>
+      <h1>Tu espacio de prueba</h1>
+      <p>
+        Explora la tienda y completa una compra con los datos ficticios
+        precargados. Tus pedidos y favoritos se conservan en este navegador.
+      </p>
+      <p className="notice">
+        Esta demostración no solicita registro ni datos personales. No se
+        realizan cobros, correos ni despachos reales.
+      </p>
+      <p>
+        <Link className="button" href="/pedidos">
+          Mis pedidos
+        </Link>
+      </p>
+      <p>
+        <Link href="/favoritos">Mis favoritos</Link> ·{" "}
+        <Link href="/bolsa">Mi bolsa</Link> ·{" "}
+        <Link href="/catalogo">Seguir comprando</Link>
+      </p>
+    </main>
+  ) : (
+    <AccountPage />
+  );
+}
+function AccountPage() {
   const [customer, setCustomer] = useState<Customer | null>(null),
     [loaded, setLoaded] = useState(false),
     [name, setName] = useState(""),

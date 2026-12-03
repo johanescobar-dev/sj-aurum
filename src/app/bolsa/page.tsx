@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useShop } from "@/components/shop-provider";
 import { formatCOP } from "@/lib/money";
 export default function Page() {
-  const { cart, ready, busy, setQuantity } = useShop();
+  const { cart, ready, busy, setQuantity, showcase } = useShop();
   return (
     <main id="contenido" className="container page">
       <p className="eyebrow">Tus piezas elegidas</p>
@@ -91,8 +91,7 @@ export default function Page() {
               <span>Elegir destino</span>
             </div>
             <p className="notice">
-              Podrás crear una reserva de prueba de 15 minutos. No se realizan
-              cobros ni envíos.
+              {showcase ? "Confirma una compra simulada con datos ficticios y consulta su seguimiento. No se realizan cobros ni envíos." : "Podrás crear una reserva de prueba de 15 minutos. No se realizan cobros ni envíos."}
             </p>
             {!busy &&
               cart.every((l) => l.available && l.quantity <= l.stock) && (

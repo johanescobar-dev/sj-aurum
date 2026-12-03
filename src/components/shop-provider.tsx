@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Product } from "@/modules/catalog/products";
 import { api, type CartLine } from "@/lib/api-client";
 type Shop = {
+  showcase: boolean;
   cart: CartLine[];
   products: Product[];
   favorites: string[];
@@ -18,9 +19,11 @@ const Context = createContext<Shop | null>(null);
 export function ShopProvider({
   children,
   initialProducts,
+  showcase = false,
 }: {
   children: React.ReactNode;
   initialProducts: Product[];
+  showcase?: boolean;
 }) {
   const [products, setProducts] = useState(initialProducts),
     [cart, setCart] = useState<CartLine[]>([]),
@@ -31,10 +34,12 @@ export function ShopProvider({
     [message, setMessage] = useState("");
   const lock = useRef(false),
     started = useRef(false);
-  async function refresh() {
+  async function refresh(reloadCatalog = true) {
     const [session, catalog] = await Promise.all([
       api<{ cart: CartLine[] }>("/api/session", "POST", {}),
-      api<{ products: Product[] }>("/api/catalog"),
+      reloadCatalog
+        ? api<{ products: Product[] }>("/api/catalog")
+        : Promise.resolve({ products: initialProducts }),
     ]);
     setCart(session.cart);
     setProducts(catalog.products);
@@ -57,7 +62,7 @@ export function ShopProvider({
           ),
         );
     } catch {}
-    void refresh().catch((e) => setError(e.message));
+    void refresh(false).catch((e) => setError(e.message));
   }, []);
   useEffect(() => {
     if (!ready) return;
@@ -111,6 +116,7 @@ export function ShopProvider({
   return (
     <Context.Provider
       value={{
+        showcase,
         cart,
         products,
         favorites,

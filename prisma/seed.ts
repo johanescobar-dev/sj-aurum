@@ -2,7 +2,10 @@ import "dotenv/config";
 import { getDb } from "../src/lib/db";
 import { products } from "../src/modules/catalog/products";
 
-if (process.env.APP_ENV !== "development")
+const showcaseSetup = process.env.APP_ENV === "showcase" &&
+  process.env.SHOWCASE_SETUP === "true" &&
+  new URL(process.env.DATABASE_URL ?? "http://invalid").hostname.endsWith(".neon.tech");
+if (process.env.APP_ENV !== "development" && !showcaseSetup)
   throw new Error("El seed de ejemplo solo está permitido en desarrollo");
 const db = getDb();
 try {
@@ -36,7 +39,7 @@ try {
         });
       }
     }
-    await tx.collection.upsert({
+    const collection = await tx.collection.upsert({
       where: { slug: "clasicos-ejemplo" },
       update: {},
       create: {
@@ -45,13 +48,14 @@ try {
         description:
           "Una selección ilustrativa de cadenas y pulseras para combinar cada día.",
         active: true,
-        products: {
-          connect: [
-            { id: "demo-cadena-cubana" },
-            { id: "demo-pulsera-veneciana" },
-          ],
-        },
       },
+    });
+    await tx.collection.update({
+      where: { id: collection.id },
+      data: { products: { connect: [
+        { id: "demo-cadena-cubana" },
+        { id: "demo-pulsera-veneciana" },
+      ] } },
     });
     await tx.coupon.upsert({
       where: { code: "EJEMPLO10" },
@@ -91,7 +95,7 @@ try {
         update: {},
         create: { ...rate, active: true, demo: true },
       });
-  });
+  }, { timeout: 30000 });
   console.log(
     "Catálogo, cupón y tarifas de ejemplo creados. Los registros existentes se conservaron.",
   );

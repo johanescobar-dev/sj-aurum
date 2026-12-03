@@ -5,14 +5,15 @@ import { usePathname } from "next/navigation";
 import { useShop } from "./shop-provider";
 import { Icon } from "./icon";
 export function Header() {
-  const { cart } = useShop();
+  const { cart, showcase } = useShop();
   const path = usePathname();
   const count = cart.reduce((n, l) => n + l.quantity, 0);
   return (
     <>
       <div className="demo-ribbon">
-        Vista de ejemplo · Productos y precios ilustrativos · Compras no
-        habilitadas
+        {showcase
+          ? "Demo interactiva · Compra simulada · Sin cobros ni envíos reales"
+          : "Vista de ejemplo · Productos y precios ilustrativos · Compras no habilitadas"}
       </div>
       <header className="site-header">
         <div className="container header-inner">

@@ -10,6 +10,7 @@ export async function queueOrderMail(
   eventKey: string,
   title: string,
 ) {
+  if (process.env.APP_ENV === "showcase") return;
   const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
   const to = (order.recipient as { email?: string }).email;
   if (!to) return;

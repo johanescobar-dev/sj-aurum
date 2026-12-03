@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { isFictitiousRecipient } from "./showcase";
+import { publicSnapshot } from "../../lib/public-cache";
 import { rulesSchema } from "../benefits/validation";
 import { queueOrderMail } from "../mail/outbox";
 import { shippingSelection } from "../shipping/selection";
@@ -32,6 +34,7 @@ export async function transaction<T>(run: (tx: Tx) => Promise<T>): Promise<T> {
     try {
       return await getDb().$transaction(run, {
         isolationLevel: "Serializable",
+        maxWait: 10000,
         timeout: 15000,
       });
     } catch (error) {
@@ -97,8 +100,9 @@ async function loadCatalog() {
     }));
 }
 
-// Deduplicate layout/page reads within a single server render; never cache stock across requests.
-export const catalog = cache(loadCatalog);
+// Showcase stock is illustrative; checkout always validates live database stock.
+// Development retains fresh reads. Public demo snapshots expire after 30 seconds.
+export const catalog = cache(() => publicSnapshot("catalog", loadCatalog));
 
 export async function getCart(sessionId: string, tx: Tx = getDb()) {
   const items = await tx.cartItem.findMany({
@@ -300,6 +304,12 @@ async function calculateQuote(tx: Tx, sessionId: string, input: CheckoutInput) {
 
 export async function quoteCart(sessionId: string, input: unknown) {
   const parsed = checkoutSchema.parse(input);
+  if (process.env.APP_ENV === "showcase" && parsed.addressId)
+    throw new CommerceError(
+      "DEMO_DATA_ONLY",
+      "La demo utiliza únicamente direcciones ficticias.",
+      400,
+    );
   return transaction(async (tx) => {
     await lockSession(tx, sessionId);
     return calculateQuote(tx, sessionId, parsed);
@@ -308,7 +318,7 @@ export async function quoteCart(sessionId: string, input: unknown) {
 
 function requireDemoCheckout() {
   if (
-    process.env.APP_ENV !== "development" ||
+    !["development", "showcase"].includes(process.env.APP_ENV ?? "") ||
     process.env.DEMO_CHECKOUT_ENABLED !== "true"
   )
     throw new CommerceError(
@@ -321,6 +331,16 @@ function requireDemoCheckout() {
 export async function createOrder(sessionId: string, input: unknown) {
   requireDemoCheckout();
   const parsed = orderSchema.parse(input);
+  const showcase = process.env.APP_ENV === "showcase";
+  if (
+    showcase &&
+    (parsed.addressId || !isFictitiousRecipient(parsed.recipient))
+  )
+    throw new CommerceError(
+      "DEMO_DATA_ONLY",
+      "Utiliza los datos ficticios precargados en la demo.",
+      400,
+    );
   const requestHash = hash(parsed);
   return transaction(async (tx) => {
     await lockSession(tx, sessionId);
@@ -341,13 +361,19 @@ export async function createOrder(sessionId: string, input: unknown) {
         );
       return existing;
     }
+    if (showcase && (await tx.order.count({ where: { sessionId } })) >= 20)
+      throw new CommerceError(
+        "DEMO_LIMIT",
+        "Has completado los 20 pedidos disponibles para esta sesión de demostración.",
+        429,
+      );
     const quote = await calculateQuote(tx, sessionId, parsed);
     if (quote.quoteHash !== parsed.quoteHash)
       throw new CommerceError(
         "QUOTE_CHANGED",
         "El importe cambió. Revisa el resumen actualizado antes de confirmar.",
       );
-    if (quote.coupon) {
+    if (quote.coupon && !showcase) {
       const changed =
         await tx.$executeRaw`UPDATE "Coupon" SET "used"="used"+1 WHERE "code"=${quote.coupon} AND "active"=true AND "used"<"usageLimit" AND "expiresAt">NOW()`;
       if (changed !== 1)
@@ -356,7 +382,7 @@ export async function createOrder(sessionId: string, input: unknown) {
           "El cupón acaba de agotarse.",
         );
     }
-    for (const item of quote.items) {
+    for (const item of showcase ? [] : quote.items) {
       const changed =
         await tx.$executeRaw`UPDATE "Variant" SET "reserved"="reserved"+${item.quantity}, "updatedAt"=NOW() WHERE "id"=${item.variantId} AND "active"=true AND "stock"-"reserved">=${item.quantity}`;
       if (changed !== 1)
@@ -367,7 +393,25 @@ export async function createOrder(sessionId: string, input: unknown) {
     }
     const order = await tx.order.create({
       data: {
-        number: `PRUEBA-${randomUUID().toUpperCase()}`,
+        number: `${showcase ? "DEMO" : "PRUEBA"}-${randomUUID().toUpperCase()}`,
+        ...(showcase
+          ? {
+              status: "PAID" as const,
+              payment: {
+                create: {
+                  reference: `DEMO-${randomUUID()}`,
+                  status: "APPROVED",
+                  checkedAt: new Date(),
+                },
+              },
+              shippingEvents: {
+                create: {
+                  status: "PENDING",
+                  note: "Compra simulada confirmada. No se realizará ningún cobro ni despacho.",
+                },
+              },
+            }
+          : {}),
         sessionId,
         idempotencyKey: parsed.idempotencyKey,
         requestHash,
@@ -410,22 +454,24 @@ export async function createOrder(sessionId: string, input: unknown) {
       },
       include: { items: true },
     });
-    await tx.inventoryMovement.createMany({
-      data: quote.items.map((i) => ({
-        variantId: i.variantId,
-        orderId: order.id,
-        kind: "RESERVE" as const,
-        quantity: i.quantity,
-        reason: "Reserva de pedido de prueba; sin pago",
-      })),
-    });
+    if (!showcase)
+      await tx.inventoryMovement.createMany({
+        data: quote.items.map((i) => ({
+          variantId: i.variantId,
+          orderId: order.id,
+          kind: "RESERVE" as const,
+          quantity: i.quantity,
+          reason: "Reserva de pedido de prueba; sin pago",
+        })),
+      });
     await tx.cartItem.deleteMany({ where: { sessionId } });
-    await queueOrderMail(
-      tx,
-      order.id,
-      "order:" + order.id + ":created",
-      "Pedido de prueba recibido",
-    );
+    if (!showcase)
+      await queueOrderMail(
+        tx,
+        order.id,
+        "order:" + order.id + ":created",
+        "Pedido de prueba recibido",
+      );
     return order;
   });
 }

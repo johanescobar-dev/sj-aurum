@@ -10,6 +10,7 @@ import { Footer } from "@/components/footer";
 import { catalog } from "@/modules/commerce/service";
 import { getDb } from "@/lib/db";
 import { connection } from "next/server";
+import { publicSnapshot } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
   title: {
@@ -26,7 +27,17 @@ export default async function RootLayout({
   await connection();
   const [products, settings] = await Promise.all([
     catalog(),
-    getDb().commercialSettings.findUnique({ where: { id: "store" } }),
+    publicSnapshot("store-header", () =>
+      getDb().commercialSettings.findUnique({
+        where: { id: "store" },
+        select: {
+          announcement: true,
+          storeName: true,
+          contactEmail: true,
+          contactPhone: true,
+        },
+      }),
+    ),
   ]);
   return (
     <html lang="es-CO">
@@ -34,7 +45,10 @@ export default async function RootLayout({
         <a className="skip-link" href="#contenido">
           Saltar al contenido
         </a>
-        <ShopProvider initialProducts={products}>
+        <ShopProvider
+          initialProducts={products}
+          showcase={process.env.APP_ENV === "showcase"}
+        >
           <Header />
           {settings?.announcement && (
             <aside

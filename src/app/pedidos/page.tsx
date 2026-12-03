@@ -43,7 +43,7 @@ const date = (s: string) =>
     timeZone: "America/Bogota",
   }).format(new Date(s));
 export default function Page() {
-  const { ready, refresh } = useShop(),
+  const { ready, refresh, showcase } = useShop(),
     [orders, setOrders] = useState<Order[]>([]),
     [loaded, setLoaded] = useState(false),
     [error, setError] = useState(""),
@@ -146,10 +146,16 @@ export default function Page() {
       <p className="eyebrow">Tu experiencia AURUM</p>
       <h1>Pedidos de prueba</h1>
       <p className="notice">
-        Al iniciar sesión verás los pedidos de tu cuenta; como visitante, los de
-        este navegador. Las reservas duran 15 minutos y no representan compras,
-        cobros reales ni envíos. Puedes simular el pago en Wompi Sandbox.
-        Horarios de Colombia.
+        {showcase ? (
+          "Aquí puedes consultar las compras simuladas realizadas en este navegador. No se hacen cobros ni envíos reales."
+        ) : (
+          <>
+            Al iniciar sesión verás los pedidos de tu cuenta; como visitante,
+            los de este navegador. Las reservas duran 15 minutos y no
+            representan compras, cobros reales ni envíos. Puedes simular el pago
+            en Wompi Sandbox. Horarios de Colombia.
+          </>
+        )}
       </p>
       {error && <p role="alert">{error}</p>}
       <button
@@ -185,7 +191,7 @@ export default function Page() {
             )}
             {o.payment && (
               <p>
-                Wompi Sandbox:{" "}
+                {showcase ? "Pago simulado: " : "Wompi Sandbox: "}
                 {paymentLabels[o.payment.status] ?? o.payment.status}
                 {o.payment.refund &&
                   ` · Reembolso: ${paymentLabels[o.payment.refund.status] ?? o.payment.refund.status}`}
