@@ -66,6 +66,7 @@ en el dump de PostgreSQL.
 
 Es una demo interactiva, no un comercio habilitado para ventas reales. Los
 visitantes usan destinatarios ficticios, pago simulado y pedidos de su sesión.
-No se envían correos ni se contacta a Wompi o Envíoclick. El administrador puede
+Los nuevos pedidos utilizan Wompi Sandbox con tarjetas de prueba; no se envían
+correos ni se contacta a Envíoclick. Véase [Wompi público](WOMPI_PUBLICO.md). El administrador puede
 gestionar catálogo, tarifas y seguimiento manual. Los límites gratuitos de
 Cloudflare, Neon y GitHub siguen aplicando; no se contrató un plan de pago.

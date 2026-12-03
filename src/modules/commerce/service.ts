@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { paymentConfig } from "../payments/wompi";
 import { isFictitiousRecipient } from "./showcase";
 import { publicSnapshot } from "../../lib/public-cache";
 import { rulesSchema } from "../benefits/validation";
@@ -332,6 +333,9 @@ export async function createOrder(sessionId: string, input: unknown) {
   requireDemoCheckout();
   const parsed = orderSchema.parse(input);
   const showcase = process.env.APP_ENV === "showcase";
+  const sandboxPayment =
+    showcase && process.env.SHOWCASE_PAYMENT_PROVIDER === "wompi";
+  if (sandboxPayment) paymentConfig();
   if (
     showcase &&
     (parsed.addressId || !isFictitiousRecipient(parsed.recipient))
@@ -393,8 +397,8 @@ export async function createOrder(sessionId: string, input: unknown) {
     }
     const order = await tx.order.create({
       data: {
-        number: `${showcase ? "DEMO" : "PRUEBA"}-${randomUUID().toUpperCase()}`,
-        ...(showcase
+        number: `${sandboxPayment ? "DEMO-WOMPI" : showcase ? "DEMO" : "PRUEBA"}-${randomUUID().toUpperCase()}`,
+        ...(showcase && !sandboxPayment
           ? {
               status: "PAID" as const,
               payment: {
@@ -502,7 +506,9 @@ export async function release(
     data: { status, version: { increment: 1 } },
   });
   if (changed.count) {
-    for (const item of order.items) {
+    for (const item of order.number.startsWith("DEMO-WOMPI-")
+      ? []
+      : order.items) {
       await tx.variant.update({
         where: { id: item.variantId },
         data: { reserved: { decrement: item.quantity } },
@@ -521,7 +527,7 @@ export async function release(
         },
       });
     }
-    if (order.couponCode)
+    if (order.couponCode && !order.number.startsWith("DEMO-WOMPI-"))
       await tx.coupon.update({
         where: { code: order.couponCode },
         data: { used: { decrement: 1 } },

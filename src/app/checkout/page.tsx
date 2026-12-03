@@ -45,7 +45,7 @@ type Quote = {
 };
 import { showcaseRecipient as example } from "@/modules/commerce/showcase";
 export default function Page() {
-  const { ready, cart, refresh, showcase } = useShop(),
+  const { ready, cart, refresh, showcase, sandboxPayments } = useShop(),
     router = useRouter();
   const [rates, setRates] = useState<Rate[]>([]),
     [addresses, setAddresses] = useState<Address[]>([]),
@@ -172,7 +172,7 @@ export default function Page() {
       <p className="notice">
         Prueba con los datos ficticios precargados. No ingreses información
         personal real. No hay cobros reales ni envíos.
-        {showcase
+        {showcase && !sandboxPayments
           ? "Al confirmar verás el pago simulado y el seguimiento en tus pedidos."
           : "Después de crear la reserva podrás probar Wompi desde tus pedidos."}
       </p>
@@ -292,7 +292,7 @@ export default function Page() {
                 ? "Guardando…"
                 : uncertain
                   ? "Reintentar confirmación"
-                  : showcase
+                  : showcase && !sandboxPayments
                     ? "Confirmar compra simulada"
                     : "Crear reserva de prueba"}
             </button>

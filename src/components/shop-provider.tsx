@@ -4,6 +4,7 @@ import type { Product } from "@/modules/catalog/products";
 import { api, type CartLine } from "@/lib/api-client";
 type Shop = {
   showcase: boolean;
+  sandboxPayments: boolean;
   cart: CartLine[];
   products: Product[];
   favorites: string[];
@@ -20,10 +21,12 @@ export function ShopProvider({
   children,
   initialProducts,
   showcase = false,
+  sandboxPayments = false,
 }: {
   children: React.ReactNode;
   initialProducts: Product[];
   showcase?: boolean;
+  sandboxPayments?: boolean;
 }) {
   const [products, setProducts] = useState(initialProducts),
     [cart, setCart] = useState<CartLine[]>([]),
@@ -117,6 +120,7 @@ export function ShopProvider({
     <Context.Provider
       value={{
         showcase,
+        sandboxPayments,
         cart,
         products,
         favorites,

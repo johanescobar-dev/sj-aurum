@@ -6,6 +6,7 @@ import {
   checkoutWidget,
   verifyEvent,
   paymentConfig,
+  wompiRequest,
 } from "../src/modules/payments/wompi";
 process.env.APP_ENV = "development";
 process.env.WOMPI_ENVIRONMENT = "sandbox";
@@ -13,6 +14,21 @@ process.env.WOMPI_PUBLIC_KEY = "pub_test_fixture";
 process.env.WOMPI_PRIVATE_KEY = "prv_test_fixture";
 process.env.WOMPI_EVENTS_SECRET = "test_events_fixture";
 process.env.WOMPI_INTEGRITY_SECRET = "test_integrity_fixture";
+test("showcase requires explicit Wompi opt-in and never accepts production credentials", () => {
+  process.env.APP_ENV = "showcase";
+  try {
+    delete process.env.SHOWCASE_PAYMENT_PROVIDER;
+    assert.throws(paymentConfig);
+    process.env.SHOWCASE_PAYMENT_PROVIDER = "wompi";
+    assert.equal(paymentConfig().publicKey, "pub_test_fixture");
+    process.env.WOMPI_PRIVATE_KEY = "prv_prod_fixture";
+    assert.throws(paymentConfig);
+  } finally {
+    process.env.WOMPI_PRIVATE_KEY = "prv_test_fixture";
+    process.env.APP_ENV = "development";
+    delete process.env.SHOWCASE_PAYMENT_PROVIDER;
+  }
+});
 test("checkout signs amount, currency, expiration and reference without exposing secrets", () => {
   const expiration = new Date("2027-01-01T00:00:00.000Z");
   const url = new URL(checkoutUrl("example", 1234, expiration));
@@ -80,4 +96,28 @@ test("dynamic event signature, tampering and production rejection", () => {
   process.env.WOMPI_PUBLIC_KEY = "pub_prod_fixture";
   assert.throws(paymentConfig);
   process.env.WOMPI_PUBLIC_KEY = "pub_test_fixture";
+});
+
+test("provider redirects are rejected without forwarding credentials", async (t) => {
+  let calls = 0;
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async (_url: unknown, init?: RequestInit) => {
+      calls++;
+      assert.equal(init?.redirect, "manual");
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "https://example.invalid" },
+      });
+    },
+  );
+  await assert.rejects(
+    wompiRequest("transactions/test"),
+    (error: unknown) =>
+      error instanceof Error &&
+      "code" in error &&
+      error.code === "WOMPI_HTTP_302",
+  );
+  assert.equal(calls, 1);
 });

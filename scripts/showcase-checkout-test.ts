@@ -15,7 +15,7 @@ import { showcaseRecipient } from "../src/modules/commerce/showcase";
 const env = parse(readFileSync(".env.showcase.local"));
 assert.equal(env.APP_ENV, "showcase");
 assert.ok(new URL(env.DATABASE_URL).hostname.endsWith(".neon.tech"));
-Object.assign(process.env, env, { DEMO_CHECKOUT_ENABLED: "true" });
+Object.assign(process.env, env, { DEMO_CHECKOUT_ENABLED: "true", SHOWCASE_PAYMENT_PROVIDER: "internal" });
 const db = getDb();
 const sessions: string[] = [];
 try {

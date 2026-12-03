@@ -249,7 +249,11 @@ export function OrdersWorkspace() {
           <h3>Productos reservados</h3>
           {view.order.payment && (
             <section className="account-panel">
-              <h3>{showcase ? "Pago simulado" : "Pago Wompi Sandbox"}</h3>
+              <h3>
+                {showcase && !view.order.number.startsWith("DEMO-WOMPI-")
+                  ? "Pago simulado"
+                  : "Pago Wompi Sandbox"}
+              </h3>
               <p>{paymentLabels[view.order.payment.status]}</p>
               <p className="order-number">
                 Transacción:{" "}
@@ -273,7 +277,7 @@ export function OrdersWorkspace() {
                   fueron liberadas. Revisa el reembolso.
                 </p>
               )}
-              {!showcase &&
+              {(!showcase || view.order.number.startsWith("DEMO-WOMPI-")) &&
                 ["PAID", "PAYMENT_REVIEW"].includes(view.order.status) &&
                 view.order.payment.status === "APPROVED" &&
                 !view.order.payment.refund && (

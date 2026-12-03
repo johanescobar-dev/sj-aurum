@@ -43,7 +43,7 @@ const date = (s: string) =>
     timeZone: "America/Bogota",
   }).format(new Date(s));
 export default function Page() {
-  const { ready, refresh, showcase } = useShop(),
+  const { ready, refresh, showcase, sandboxPayments } = useShop(),
     [orders, setOrders] = useState<Order[]>([]),
     [loaded, setLoaded] = useState(false),
     [error, setError] = useState(""),
@@ -146,7 +146,7 @@ export default function Page() {
       <p className="eyebrow">Tu experiencia AURUM</p>
       <h1>Pedidos de prueba</h1>
       <p className="notice">
-        {showcase ? (
+        {showcase && !sandboxPayments ? (
           "Aquí puedes consultar las compras simuladas realizadas en este navegador. No se hacen cobros ni envíos reales."
         ) : (
           <>
@@ -158,6 +158,24 @@ export default function Page() {
         )}
       </p>
       {error && <p role="alert">{error}</p>}
+      {paymentsEnabled && (
+        <details className="notice" open={sandboxPayments}>
+          <summary>Cómo probar Wompi sin dinero real</summary>
+          <p>
+            Abre «Probar pago con Wompi» en un pedido reservado. Usa solo los
+            datos ficticios precargados y estas tarjetas de prueba:
+          </p>
+          <p>
+            Aprobado: <code>4242 4242 4242 4242</code>. Rechazado:{" "}
+            <code>4111 1111 1111 1111</code>.
+          </p>
+          <p>
+            Fecha futura y CVC de tres dígitos, por ejemplo 123. No ingreses tu
+            tarjeta real. Si el pago es rechazado, puedes crear otro pedido de
+            prueba.
+          </p>
+        </details>
+      )}
       <button
         className="text-button"
         disabled={!ready || busy}
@@ -191,7 +209,10 @@ export default function Page() {
             )}
             {o.payment && (
               <p>
-                {showcase ? "Pago simulado: " : "Wompi Sandbox: "}
+                {o.number.startsWith("DEMO-") &&
+                !o.number.startsWith("DEMO-WOMPI-")
+                  ? "Pago simulado: "
+                  : "Wompi Sandbox: "}
                 {paymentLabels[o.payment.status] ?? o.payment.status}
                 {o.payment.refund &&
                   ` · Reembolso: ${paymentLabels[o.payment.refund.status] ?? o.payment.refund.status}`}

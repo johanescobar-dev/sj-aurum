@@ -25,7 +25,9 @@ npx --yes --package=node@22.23.0 node --env-file=.env.showcase.local node_module
 ```
 
 `vite.config.ts` desactiva la lectura del `.env` de desarrollo. Las claves de
-Wompi, Envíoclick y Resend locales no se deben trasladar a la demo pública.
+Envíoclick y Resend locales no se trasladan a la demo pública. Wompi se habilita
+exclusivamente en Sandbox mediante cuatro secretos del Worker; véase
+[Wompi público](WOMPI_PUBLICO.md).
 `.cloudflare/`, `.dev.vars` y sus variantes quedan fuera de Git. No se ha
 añadido un comando de publicación mientras la adaptación está incompleta.
 
@@ -48,7 +50,7 @@ añadido un comando de publicación mientras la adaptación está incompleta.
 - Demo pública: checkout habilitado en modo `showcase` con destinatario ficticio
   obligatorio, total calculado por el servidor, pago simulado e historial por
   visitante. Los reintentos son idempotentes. No consume inventario ni cupones,
-  no llama a proveedores y no encola correos. Límite de 20 pedidos por sesión.
+  solo contacta a Wompi Sandbox y no encola correos. Límite de 20 pedidos por sesión.
   El registro público queda sustituido por un espacio de visitante sin datos
   personales. La prueba de integración verifica también aislamiento, rechazo
   de datos alterados y ausencia de movimientos y correos.

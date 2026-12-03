@@ -98,7 +98,9 @@ export async function applyTransaction(
     });
     if (data.status === "APPROVED" && payment.status !== "APPROVED") {
       if (order.status === "RESERVED" && order.expiresAt > new Date()) {
-        for (const item of order.items) {
+        for (const item of order.number.startsWith("DEMO-WOMPI-")
+          ? []
+          : order.items) {
           await tx.variant.update({
             where: { id: item.variantId },
             data: {

@@ -15,7 +15,11 @@ export function paymentConfig() {
   const integrity = process.env.WOMPI_INTEGRITY_SECRET ?? "";
   const events = process.env.WOMPI_EVENTS_SECRET ?? "";
   if (
-    process.env.APP_ENV !== "development" ||
+    !(
+      process.env.APP_ENV === "development" ||
+      (process.env.APP_ENV === "showcase" &&
+        process.env.SHOWCASE_PAYMENT_PROVIDER === "wompi")
+    ) ||
     process.env.WOMPI_ENVIRONMENT !== "sandbox" ||
     !publicKey.startsWith("pub_test_") ||
     !privateKey.startsWith("prv_test_") ||
@@ -67,6 +71,18 @@ export function checkoutWidget(
     signature: { integrity: url.searchParams.get("signature:integrity")! },
     expirationTime: expiresAt.toISOString(),
     bootstrapTransport: "postmessage" as const,
+    ...(process.env.APP_ENV === "showcase"
+      ? {
+          customerData: {
+            email: "cliente@example.invalid",
+            fullName: "Cliente de ejemplo",
+            phoneNumber: "3000000000",
+            phoneNumberPrefix: "+57",
+            legalId: "123456789",
+            legalIdType: "CC",
+          },
+        }
+      : {}),
   };
 }
 export const transactionSchema = z.object({
@@ -86,7 +102,8 @@ export async function wompiRequest(
     const result = await fetch("https://sandbox.wompi.co/v1/" + path, {
       method: body === undefined ? "GET" : "POST",
       cache: "no-store",
-      redirect: "error",
+      // Manual also rejects redirects via the non-2xx check, including on Workers.
+      redirect: "manual",
       headers: {
         Authorization: `Bearer ${config.privateKey}`,
         "Content-Type": "application/json",
@@ -94,11 +111,19 @@ export async function wompiRequest(
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(12000),
     });
-    if (!result.ok) throw Error("Provider unavailable");
+    if (!result.ok)
+      throw new CommerceError(
+        "WOMPI_HTTP_" + result.status,
+        "Wompi no permitió confirmar el pago. Actualiza el estado en unos minutos.",
+        503,
+      );
     return await result.json();
-  } catch {
+  } catch (error) {
+    if (error instanceof CommerceError) throw error;
     throw new CommerceError(
-      "WOMPI_UNAVAILABLE",
+      error instanceof Error && error.name === "TimeoutError"
+        ? "WOMPI_TIMEOUT"
+        : "WOMPI_UNAVAILABLE",
       "No pudimos confirmar la respuesta de Wompi. Consulta el estado antes de reintentar.",
       503,
     );

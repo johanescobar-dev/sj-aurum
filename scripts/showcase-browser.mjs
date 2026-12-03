@@ -1,6 +1,7 @@
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const base = process.env.SHOWCASE_URL;
+const wompi = process.env.SHOWCASE_WOMPI === "true";
 if (!base || new URL(base).protocol !== "https:") throw Error("Set SHOWCASE_URL to the HTTPS demo.");
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
@@ -26,13 +27,17 @@ try {
   await expect(page.getByRole("heading", { name: "Resumen de prueba" })).toBeVisible();
   await page.getByRole("checkbox").check();
   const created = page.waitForResponse(r => r.url().endsWith("/api/orders") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Confirmar compra simulada" }).click();
+  await page.getByRole("button", { name: wompi ? "Crear reserva de prueba" : "Confirmar compra simulada" }).click();
   const response = await created;
   expect(response.status(), await response.text()).toBe(201);
   const order = await response.json();
   await expect(page.getByRole("heading", { name: "Pedidos de prueba" })).toBeVisible();
   await expect(page.getByText(order.number, { exact: true })).toBeVisible();
-  await expect(page.getByText("Pago simulado: Aprobado", { exact: true })).toBeVisible();
+  if (wompi) {
+    expect(order.status).toBe("RESERVED");
+    await expect(page.getByRole("button", { name: "Probar pago con Wompi" })).toBeEnabled();
+    await context.storageState({ path: "work/wompi-browser-state.json" });
+  } else await expect(page.getByText("Pago simulado: Aprobado", { exact: true })).toBeVisible();
   const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(audit.violations.filter(v => ["serious", "critical"].includes(v.impact))).toEqual([]);
   expect(errors).toEqual([]);
