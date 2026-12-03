@@ -34,9 +34,9 @@ export default async function Page() {
         <Link href="/admin/biblioteca">Fotografías y colecciones</Link>
       </nav>
       <p className="notice">
-        Pedidos de ejemplo con pagos Sandbox, sin despachos reales. El
-        seguimiento interno no envía avisos al cliente. Los eventos de envío se
-        muestran en sus pedidos. Las reservas vencen a los 15 minutos.
+        {process.env.APP_ENV === "showcase"
+          ? "Compras simuladas con datos ficticios. Puedes revisar el pedido y gestionar manualmente su preparación y entrega. Los cambios aparecen en los pedidos del visitante; no hay cobros, correos ni despachos reales."
+          : "Pedidos de ejemplo con pagos Sandbox, sin despachos reales. Los eventos de envío se muestran en sus pedidos. Las reservas vencen a los 15 minutos."}
       </p>
       <OrdersWorkspace />
     </main>

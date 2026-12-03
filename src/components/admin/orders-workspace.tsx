@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useShop } from "@/components/shop-provider";
 import { api, ApiError } from "@/lib/api-client";
 import { formatCOP } from "@/lib/money";
 import { EnviaWorkspace } from "./envia-workspace";
@@ -15,6 +16,7 @@ import {
 const date = (v: string) =>
   new Date(v).toLocaleString("es-CO", { timeZone: "America/Bogota" });
 export function OrdersWorkspace() {
+  const { showcase } = useShop();
   const [list, setList] = useState<OrderListing | null>(null),
     [view, setView] = useState<OrderView | null>(null),
     [query, setQuery] = useState(""),
@@ -130,10 +132,19 @@ export function OrdersWorkspace() {
             Creado: {date(view.order.createdAt)} · Vencimiento:{" "}
             {date(view.order.expiresAt)} (hora de Colombia)
           </p>
-          <EnviaWorkspace
-            order={view.order}
-            onUpdated={() => read(view.order.id)}
-          />
+          {!showcase && (
+            <EnviaWorkspace
+              order={view.order}
+              onUpdated={() => read(view.order.id)}
+            />
+          )}
+          {showcase && (
+            <p className="notice">
+              Compra simulada. Actualiza abajo la preparación y entrega con una
+              guía ficticia. No se contacta a transportadoras ni se envían
+              correos.
+            </p>
+          )}
           <ShipmentTimeline shipment={view.order} />
           {view.order.status === "PAID" &&
             view.order.payment?.status === "APPROVED" &&
@@ -238,12 +249,14 @@ export function OrdersWorkspace() {
           <h3>Productos reservados</h3>
           {view.order.payment && (
             <section className="account-panel">
-              <h3>Pago Wompi Sandbox</h3>
+              <h3>{showcase ? "Pago simulado" : "Pago Wompi Sandbox"}</h3>
               <p>{paymentLabels[view.order.payment.status]}</p>
               <p className="order-number">
                 Transacción:{" "}
                 {view.order.payment.transactionId ??
-                  "Sin transacción confirmada"}
+                  (showcase
+                    ? "Simulación sin transacción bancaria"
+                    : "Sin transacción confirmada")}
               </p>
               {view.order.payment.refund && (
                 <p role="status">
@@ -260,7 +273,8 @@ export function OrdersWorkspace() {
                   fueron liberadas. Revisa el reembolso.
                 </p>
               )}
-              {["PAID", "PAYMENT_REVIEW"].includes(view.order.status) &&
+              {!showcase &&
+                ["PAID", "PAYMENT_REVIEW"].includes(view.order.status) &&
                 view.order.payment.status === "APPROVED" &&
                 !view.order.payment.refund && (
                   <form
