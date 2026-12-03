@@ -75,7 +75,8 @@ incluidas redirecciones, para ser compatible con Workers sin reenviar credencial
   el pago APPROVED, verificados mediante consulta del servidor a Wompi.
 - El endpoint público respondió 200 a un evento firmado de comprobación y
   consultó la transacción real de Sandbox antes de actualizar el pedido.
-- La entrega automática originada por Wompi todavía no quedó validada:
-  con la sincronización del navegador bloqueada, la reserva permaneció pendiente.
-  Revisar en el panel Sandbox el resultado de entrega y la configuración
-  del secreto de eventos; no confundir esta prueba con el POST firmado manual.
+- Entrega automática de Wompi confirmada después de guardar la URL de eventos
+  en Sandbox. La prueba bloqueó `/api/payments/sync` y no pulsó «Volver al
+  comercio»: el pedido pasó a PAID con pago APPROVED exclusivamente por el webhook.
+  Pedido de comprobación: `DEMO-WOMPI-7CD05951-5558-49AE-AEDC-32D443E5429C`.
+  Esta verificación usó el Sandbox real, sin enviar un evento firmado manualmente.
