@@ -1,0 +1,55 @@
+name: Encrypted showcase backup
+on:
+  schedule:
+    - cron: '17 8 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: showcase-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Export public schema from Neon
+        env:
+          PGDATABASE: ${{ secrets.SHOWCASE_DATABASE_URL }}
+        run: |
+          test -n "$PGDATABASE"
+          mkdir -p work/backup
+          docker run --rm -e PGDATABASE postgres:18 pg_dump --schema=public --format=custom --no-owner --no-acl > work/backup/database.dump
+          test -s work/backup/database.dump
+      - name: Encrypt and verify authenticated decryption
+        env:
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          node scripts/backup-crypto.mjs encrypt work/backup/database.dump work/backup/database.aurum
+          node scripts/backup-crypto.mjs decrypt work/backup/database.aurum work/backup/restore.dump
+          cmp work/backup/database.dump work/backup/restore.dump
+      - name: Restore into an isolated disposable database
+        run: |
+          docker run -d --name aurum-restore -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18
+          for i in $(seq 1 30); do
+            if docker exec aurum-restore pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec aurum-restore createdb -U postgres restore_check
+          docker exec -i aurum-restore pg_restore -U postgres --dbname=restore_check --no-owner --no-acl --exit-on-error < work/backup/restore.dump
+          docker exec aurum-restore psql -U postgres -d restore_check -v ON_ERROR_STOP=1 -c 'DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM "Product") OR NOT EXISTS (SELECT 1 FROM "_prisma_migrations") THEN RAISE EXCEPTION '\''Restored database is incomplete'\''; END IF; END $$;'
+      - name: Store only the encrypted verified backup
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: aurum-encrypted-${{ github.run_id }}
+          path: work/backup/database.aurum
+          retention-days: 14
+          if-no-files-found: error
+      - name: Remove temporary plaintext and database
+        if: always()
+        run: |
+          rm -f work/backup/database.dump work/backup/restore.dump
+          docker rm -f aurum-restore >/dev/null 2>&1 || true
