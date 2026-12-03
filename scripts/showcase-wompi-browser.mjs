@@ -17,7 +17,7 @@ try {
     .first()
     .click();
   const f = p.frameLocator("iframe").first();
-  await expect(f.getByText("MODO DE PRUEBAS", { exact: true })).toBeVisible({
+  await expect(f.getByText(/^modo de pruebas$/i)).toBeVisible({
     timeout: 60000,
   });
   await f.getByText("Tarjeta débito o crédito", { exact: true }).click();
