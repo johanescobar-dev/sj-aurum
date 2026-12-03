@@ -9,5 +9,5 @@ export interface ImageBinding {
     };
   };
 }
-export type WorkerScope = { databaseUrl: string; images?: ImageBinding; db?: PrismaClient };
+export type WorkerScope = { databaseUrl: string; images?: ImageBinding; db?: PrismaClient; background?: Promise<unknown>[] };
 export const workerContext = new AsyncLocalStorage<WorkerScope>();

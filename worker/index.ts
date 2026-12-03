@@ -1,14 +1,18 @@
 import handler from "vinext/server/fetch-handler";
+import snapshot from "../src/modules/catalog/showcase-public.json";
+import { seedPublicSnapshots } from "../src/lib/public-cache";
 import { workerContext, type WorkerScope, type ImageBinding } from "../src/lib/worker-context";
 
+seedPublicSnapshots(snapshot);
 export default {
   async fetch(request: Request, env: { DATABASE_URL?: string; IMAGES?: ImageBinding }, ctx: { waitUntil(promise: Promise<unknown>): void }) {
-    const scope: WorkerScope = { databaseUrl: env.DATABASE_URL ?? "", images: env.IMAGES };
+    const scope: WorkerScope = { databaseUrl: env.DATABASE_URL ?? "", images: env.IMAGES, background: [] };
     return workerContext.run(scope, async () => {
       let closed = false;
       const close = async () => {
         if (closed) return;
         closed = true;
+        await Promise.allSettled(scope.background ?? []);
         await scope.db?.$disconnect();
       };
       try {

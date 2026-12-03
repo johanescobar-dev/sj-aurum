@@ -52,14 +52,15 @@ añadido un comando de publicación mientras la adaptación está incompleta.
   El registro público queda sustituido por un espacio de visitante sin datos
   personales. La prueba de integración verifica también aislamiento, rechazo
   de datos alterados y ausencia de movimientos y correos.
-- Rendimiento: caché de datos públicos durante 30 segundos, sin registros de
+- Rendimiento: copia pública incluida en el despliegue para la primera visita,
+  con actualización en segundo plano y caché de 30 segundos, sin registros de
   clientes ni sesiones. En el emulador, portada y API de catálogo repetidas
   tardaron unos 30 ms; primeras peticiones tardaron entre 6 y 13 segundos.
   Estos resultados no representan mediciones del hosting. Falta mejorar la
   primera visita y medir navegación y CPU pública. El plan gratuito limita
   CPU a 10 ms por petición; el emulador no certifica ese límite.
 - Despliegue: publicado después de ampliar los permisos OAuth de Workers.
-  Versión de validación: `372eb21a-f2b9-4741-a411-a5599b60417d`.
+  Versión de validación: `3e8bbbd2-2c4e-49db-bd72-51047c51056d`.
 - Comprobaciones públicas: portada, catálogo y fotografías responden 200;
   `/admin` redirige a Access; `/api/admin/orders` responde 401 tanto sin
   identidad como con un JWT falsificado. El propietario confirmó acceso real.
@@ -74,8 +75,13 @@ añadido un comando de publicación mientras la adaptación está incompleta.
   de accesibilidad en la pantalla de pedidos.
 - Medición posterior: LCP 2,56 s en móvil y 3,47 s en escritorio, sin emulación
   de red lenta; sin desbordamiento horizontal. Son muestras puntuales.
-- Operación: siguen pendientes restauración comprobada, monitoreo continuo y
-  optimización adicional de primera carga. La publicación no cierra esas tareas.
+- Optimización publicada: LCP de 1,77 s en móvil y 1,56 s en escritorio en
+  muestras sin red limitada; carga completa de 2,05 s y 2,17 s. No equivale a
+  una garantía para todos los dispositivos. Compra pública completa verificada
+  de nuevo después del cambio, con aislamiento y accesibilidad.
+- Operación: comprobación programada de disponibilidad cada 30 minutos y copia
+  cifrada diaria con restauración en PostgreSQL temporal. Ver `OPERACION.md`
+  para consultar los resultados y recuperar copias.
 
 ## Configuración privada
 
@@ -91,6 +97,17 @@ Para consultar el estado de migraciones sin mostrar la contraseña:
 ```powershell
 node scripts/showcase-db.mjs status
 ```
+
+## Actualizar la copia pública antes de publicar
+
+```powershell
+node --import tsx scripts/showcase-snapshot.ts
+npx --yes --package=node@22.23.0 node node_modules/vite/bin/vite.js build
+```
+
+Solo incluye catálogo, colecciones y contacto comercial público. En un Worker
+nuevo se muestra esa copia mientras se consulta Neon en segundo plano. Los
+precios y existencias de cada compra siempre se validan en la base actual.
 
 ## Pruebas de compra
 

@@ -13,6 +13,16 @@ import { connection } from "next/server";
 import { publicSnapshot } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sj-aurum.arangoescobarjohansammir.workers.dev"),
+  icons: { icon: "/favicon.svg" },
+  openGraph: {
+    title: "SJ AURUM · Demo de comercio electrónico",
+    description: "Explora el catálogo, prueba una compra simulada y descubre una experiencia de joyería con administración privada.",
+    type: "website",
+    locale: "es_CO",
+    images: [{ url: "/images/hero.jpg", alt: "SJ AURUM, joyería y accesorios" }],
+  },
+  twitter: { card: "summary_large_image" },
   title: {
     default: "SJ AURUM · El brillo que te distingue",
     template: "%s | SJ AURUM",

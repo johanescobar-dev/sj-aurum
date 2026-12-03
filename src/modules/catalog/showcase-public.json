@@ -1,0 +1,183 @@
+{
+  "catalog": [
+    {
+      "id": "demo-cadena-cubana",
+      "slug": "cadena-cubana",
+      "name": "Cadena Cubana",
+      "category": "Cadenas",
+      "description": "Una silueta de eslabones entrelazados para dar protagonismo a tu estilo.",
+      "image": "/images/product-1.jpg",
+      "gallery": [
+        "/images/product-1.jpg",
+        "/images/detail.jpg"
+      ],
+      "demo": true,
+      "collections": [
+        {
+          "id": "26e828bf-8445-436d-b56b-6fc964238441",
+          "name": "Clásicos de ejemplo",
+          "slug": "clasicos-ejemplo",
+          "description": "Una selección ilustrativa de cadenas y pulseras para combinar cada día."
+        }
+      ],
+      "variants": [
+        {
+          "id": "demo-cadena-cubana-0",
+          "label": "45 cm",
+          "price": 145000,
+          "stock": 5
+        },
+        {
+          "id": "demo-cadena-cubana-1",
+          "label": "60 cm",
+          "price": 145000,
+          "stock": 6
+        },
+        {
+          "id": "demo-cadena-cubana-2",
+          "label": "65 cm",
+          "price": 145000,
+          "stock": 0
+        }
+      ]
+    },
+    {
+      "id": "demo-pulsera-veneciana",
+      "slug": "pulsera-veneciana",
+      "name": "Pulsera Veneciana",
+      "category": "Pulseras",
+      "description": "Líneas delicadas que acompañan tus combinaciones de cada día.",
+      "image": "/images/product-2.jpg",
+      "gallery": [
+        "/images/product-2.jpg"
+      ],
+      "demo": true,
+      "collections": [
+        {
+          "id": "26e828bf-8445-436d-b56b-6fc964238441",
+          "name": "Clásicos de ejemplo",
+          "slug": "clasicos-ejemplo",
+          "description": "Una selección ilustrativa de cadenas y pulseras para combinar cada día."
+        }
+      ],
+      "variants": [
+        {
+          "id": "demo-pulsera-veneciana-0",
+          "label": "18 cm",
+          "price": 89000,
+          "stock": 5
+        },
+        {
+          "id": "demo-pulsera-veneciana-1",
+          "label": "20 cm",
+          "price": 89000,
+          "stock": 6
+        }
+      ]
+    },
+    {
+      "id": "demo-dije-cruz",
+      "slug": "dije-cruz",
+      "name": "Dije Cruz",
+      "category": "Dijes",
+      "description": "Un detalle luminoso para llevar cerca lo que tiene significado para ti.",
+      "image": "/images/product-3.jpg",
+      "gallery": [
+        "/images/product-3.jpg"
+      ],
+      "demo": true,
+      "collections": [],
+      "variants": [
+        {
+          "id": "demo-dije-cruz-0",
+          "label": "Única",
+          "price": 65000,
+          "stock": 5
+        }
+      ]
+    },
+    {
+      "id": "demo-candongas-trenzadas",
+      "slug": "candongas-trenzadas",
+      "name": "Candongas Trenzadas",
+      "category": "Aretes",
+      "description": "Textura y movimiento en una interpretación de un clásico.",
+      "image": "/images/product-4.jpg",
+      "gallery": [
+        "/images/product-4.jpg"
+      ],
+      "demo": true,
+      "collections": [],
+      "variants": [
+        {
+          "id": "demo-candongas-trenzadas-0",
+          "label": "Par",
+          "price": 52000,
+          "stock": 5
+        }
+      ]
+    },
+    {
+      "id": "demo-anillo-sello",
+      "slug": "anillo-sello",
+      "name": "Anillo Sello",
+      "category": "Anillos",
+      "description": "Una pieza de carácter con una silueta definida.",
+      "image": "/images/product-5.jpg",
+      "gallery": [
+        "/images/product-5.jpg"
+      ],
+      "demo": true,
+      "collections": [],
+      "variants": [
+        {
+          "id": "demo-anillo-sello-0",
+          "label": "Talla 7",
+          "price": 78000,
+          "stock": 5
+        },
+        {
+          "id": "demo-anillo-sello-1",
+          "label": "Talla 9",
+          "price": 78000,
+          "stock": 6
+        }
+      ]
+    },
+    {
+      "id": "demo-tobillera-doble",
+      "slug": "tobillera-doble",
+      "name": "Tobillera Doble",
+      "category": "Tobilleras",
+      "description": "Dos líneas sutiles y un pequeño detalle que completa tu look.",
+      "image": "/images/product-6.jpg",
+      "gallery": [
+        "/images/product-6.jpg"
+      ],
+      "demo": true,
+      "collections": [],
+      "variants": [
+        {
+          "id": "demo-tobillera-doble-0",
+          "label": "Ajustable",
+          "price": 48000,
+          "stock": 5
+        }
+      ]
+    }
+  ],
+  "store-header": {
+    "announcement": "",
+    "storeName": "SJ Aurum",
+    "contactEmail": "SJaurum@gmail.com",
+    "contactPhone": "+57 3228942388"
+  },
+  "collections": [
+    {
+      "id": "26e828bf-8445-436d-b56b-6fc964238441",
+      "name": "Clásicos de ejemplo",
+      "slug": "clasicos-ejemplo",
+      "description": "Una selección ilustrativa de cadenas y pulseras para combinar cada día."
+    }
+  ]
+}
